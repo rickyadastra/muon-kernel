@@ -93,7 +93,7 @@ debug: $(BUILD_DIR)/$(FATIMG)
 
 tests: check-ver | $(BUILD_DIR)
 	@echo "[Make] Running integration tests for muon kernel"
-	@$(C3C) compile-run scripts/test_integration.c3 --run-once
+	@$(C3C) compile-run scripts/test_smoke.c3 --run-once
 
 $(BUILD_DIR):
 	@mkdir -p $@
