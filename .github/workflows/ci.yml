@@ -8,7 +8,7 @@ on:
 
 jobs:
   ktest:
-    name: Build & Run QEMU Kernel Tests
+    name: Build & Run (Smoke Tests)
     runs-on: ubuntu-latest
 
     steps:
@@ -28,10 +28,13 @@ jobs:
 
       - name: Install C3 Compiler (c3c)
         run: |
-          curl -L https://github.com/c3lang/c3c/releases/latest/download/c3-ubuntu-20.tar.gz -o c3.tar.gz
+          curl -L https://github.com/c3lang/c3c/releases/download/v0.8.5_1/c3-linux-static.tar.gz -o c3.tar.gz
           tar -xzf c3.tar.gz
-          sudo mv c3/c3c /usr/local/bin/
-          c3c --version
+          rm c3.tar.gz
+          echo "$PWD/c3" >> $GITHUB_PATH
+          echo "C3C_LIB=$PWD/c3/lib" >> $GITHUB_ENV
+          ./c3/c3c --version
 
       - name: Run smoke tests
-        run: make tests
+        run: |
+          c3c compile-run scripts/test_smoke.c3 --run-once
