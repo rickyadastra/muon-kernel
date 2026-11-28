@@ -2,6 +2,7 @@ import std::io;
 import std::io::file;
 import std::os::process;
 import std::core::string;
+import std::os::env;
 
 struct CommandOutput {
 	int exitCode;
@@ -171,34 +172,73 @@ fn int main(String[] args) {
 	String done_line = "";
 	bool has_failures = false;
 
+	DString md_table = dstring::new(tmem);
+	md_table.append("| Status | Test |\n| :--- | :--- |\n");
+
 	foreach (String line : lines) {
 		if (!line.contains("[muon::test]")) continue;
 
-		if (line.contains("[FAIL]")) {
-			has_failures = true;
-			io::eprintn(line);
-		}
+		// Remove \r from log line
+		String clean = line.trim();
 
-		if (line.contains("[DONE]")) {
+		if (clean.contains("[PASS]")) {
+			io::printn(clean);
+			if (try idx = clean.index_of("[PASS]")) {
+				String name = clean[idx + 6..].trim();
+				md_table.appendf("| PASS | `%s` |\n", name);
+			}
+		} else if (clean.contains("[FAIL]")) {
+			has_failures = true;
+			io::eprintn(clean);
+			if (try idx = clean.index_of("[FAIL]")) {
+				String name = clean[idx + 6..].trim();
+				md_table.appendf("| FAIL | `%s` |\n", name);
+			}
+		} else if (clean.contains("[DONE]")) {
 			has_done = true;
-			done_line = line;
+			done_line = clean;
+		}
+	}
+
+	String summary_header = "### Muon Kernel Integration Tests\n\n";
+	if (has_done) {
+		if (try idx = done_line.index_of("[DONE]")) {
+			String summary_text = done_line[idx..];
+			io::printn(summary_text);
+			summary_header = string::tformat("### Muon Kernel Integration Tests — **%s**\n\n", summary_text);
+		} else {
+			io::printn(done_line);
+		}
+	}
+
+	// On Github Actions, output the job summary table with tests result
+	if (try summary_path = env::get_var(tmem, "GITHUB_STEP_SUMMARY")) {
+		if (summary_path.len > 0) {
+			DString report = dstring::new(tmem);
+			report.append(summary_header);
+			report.append(md_table.str_view());
+			report.append("\n");
+
+			if (try existing = file::load_temp(summary_path)) {
+				DString combined = dstring::new(tmem);
+				combined.append((String)existing);
+				combined.append(report.str_view());
+				(void)file::save(summary_path, combined.str_view());
+			} else {
+				(void)file::save(summary_path, report.str_view());
+			}
 		}
 	}
 
 	if (!has_done) {
 		io::eprintn("[FAIL] Integration tests aborted (kernel crash or timeout)");
+		io::eprintn("--- Last serial output ---");
+		io::eprintn(content);
 		return 1;
 	}
 
 	if (has_failures) {
 		return 1;
-	}
-
-	// Print minimal summary
-	if (try idx = done_line.index_of("[DONE]")) {
-		io::printn(done_line[idx..]);
-	} else {
-		io::printn(done_line);
 	}
 
 	return 0;
