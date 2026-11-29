@@ -26,10 +26,6 @@ fn void init() {
     Handle handle = process::spawn((EntryPointFn)&test)!!;
     process::detach(handle)!!;
 
-    //// Run tests (remove comments)
-    // test::prepare_scheduler();
-    // test::prepare_scheduler_fpu();
-
     log::info("Muon init complete");
 }
 
