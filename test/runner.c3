@@ -53,12 +53,12 @@ macro run_all_and_exit(String[] tests) {
 }
 
 macro print_fail(String $msg) {
-	log::error("[FAIL] Test %s failed on " +++ $msg, $$TEST_NAMES[context.currentTest.load()]);
+	log::error("[FAIL] Test %s failed on " +++ $msg +++ " in " +++ $$FILE +++ ":%d", $$TEST_NAMES[context.currentTest.load()], $$LINE);
 }
 
 macro @expect(#cond) {
 	if (!#cond) {
-		print_fail("@expect(" +++ $stringify(#cond) +++ ") in " +++ $$FILE +++ ":" +++ $$LINE);
+		print_fail("@expect(" +++ $stringify(#cond) +++ ")");
 		context.failedCount.increment();
 		context.didLastFail.store(true);
 		return;
@@ -66,7 +66,7 @@ macro @expect(#cond) {
 }
 
 macro @fail() {
-	print_fail("@fail() in " +++ $$FILE +++ ":" +++ $$LINE);
+	print_fail("@fail()");
 	context.failedCount.increment();
 	context.didLastFail.store(true);
 	return;
