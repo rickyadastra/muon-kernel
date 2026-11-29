@@ -41,6 +41,10 @@ fn LinkedList init(Allocator alloc) {
     };
 }
 
+macro usz LinkedList.len(&self) @operator(len) {
+	return self.size;
+}
+
 macro Node* LinkedList.alloc_node(&self) {
     return allocator::alloc(self.allocator, Node);
 } 
