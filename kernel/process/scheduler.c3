@@ -36,14 +36,14 @@ macro unlock_scheduler() @private {
     if (!interruptDisableCounter) cpu::enable_interrupts();
 }
 
-macro IntGuard @lock_cleanup() @private {
+macro IrqGuard @lock_cleanup() @private {
 	cleanupLock.acquire();
-	IntGuard g;
+	IrqGuard g;
 	g.disable();
 	return g;
 }
 
-macro @unlock_cleanup(IntGuard #g) @private {
+macro @unlock_cleanup(IrqGuard #g) @private {
 	#g.restore();
 	cleanupLock.release();
 }
@@ -182,7 +182,7 @@ macro enqueue_terminated_task(Task* task) {
     @require task != null
 *>
 macro enqueue_awaiting_cleanup_task(Task* task) {
-    IntGuard guard = @lock_cleanup();
+    IrqGuard guard = @lock_cleanup();
 
     log::debug("enqueue task %d (awaiting cleanup)", task.id);
 

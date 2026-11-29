@@ -2,13 +2,13 @@ module arch::interrupts::guard;
 
 import arch::cpu;
 
-typedef IntGuard = RFLAGSRegister;
+typedef IrqGuard = RFLAGSRegister;
 
-macro IntGuard.disable(&self) {
+macro IrqGuard.disable(&self) {
 	*(RFLAGSRegister*)self = cpu::read_rflags();
 	cpu::disable_interrupts();
 }
 
-macro IntGuard.restore(&self) {
+macro IrqGuard.restore(&self) {
 	if (((RFLAGSRegister)*self).interruptEnable) cpu::enable_interrupts();
 }

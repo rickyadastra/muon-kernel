@@ -6,7 +6,7 @@ import dev::timing;
 import arch::mem, arch::interrupts::guard;
 
 macro Task*? pop_task_to_cleanup() @local {
-	IntGuard guard = scheduler::@lock_cleanup();
+	IrqGuard guard = scheduler::@lock_cleanup();
 	defer scheduler::@unlock_cleanup(guard);
 	return scheduler::cleanupQueue.remove_at(0);
 }
