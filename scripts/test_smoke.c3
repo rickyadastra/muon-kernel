@@ -72,7 +72,6 @@ fn int main(String[] args) {
 		"-o", "muon-test.elf",
 		"-D", "BOOT_BOSON",
 		"-D", "LOG_INFO",
-		"-D", "ANSI_COLORS_NO",
 		"-D", "ARCH_X86_64",
 		"-D", "TEST_ENABLED",
 		"-z", "-Tscripts/x86_64.ld",
@@ -185,14 +184,14 @@ fn int main(String[] args) {
 			io::printn(clean);
 			if (try idx = clean.index_of("[PASS]")) {
 				String name = clean[idx + 6..].trim();
-				md_table.appendf("| PASS | `%s` |\n", name);
+				md_table.appendf("| ✅ PASS | `%s` |\n", name);
 			}
 		} else if (clean.contains("[FAIL]")) {
 			has_failures = true;
 			io::eprintn(clean);
 			if (try idx = clean.index_of("[FAIL]")) {
 				String name = clean[idx + 6..].trim();
-				md_table.appendf("| FAIL | `%s` |\n", name);
+				md_table.appendf("| ❌ FAIL | `%s` |\n", name);
 			}
 		} else if (clean.contains("[DONE]")) {
 			has_done = true;

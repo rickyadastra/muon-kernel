@@ -7,7 +7,7 @@
   <a href="https://github.com/boyter/scc"><img alt="Total Lines" src="https://sloc.xyz/github/rickyadastra/muon-kernel"/></a>
   <a href="#milestones"><img alt="Language C3" src="https://img.shields.io/badge/Current_Milestone-0.4-white"></a>
   <br>
-  <a href="https://github.com/rickyadastra/muon-kernel/actions/workflows/ci.yml"><img src="https://github.com/rickyadastra/muon-kernel/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/rickyadastra/muon-kernel/actions/workflows/smoke_tests.yml"><img src="https://github.com/rickyadastra/muon-kernel/actions/workflows/smoke_tests.yml/badge.svg"></a>
 </p>
 
 ## Features
