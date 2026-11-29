@@ -4,9 +4,10 @@ import arch;
 import dev::timing;
 import std::collections;
 import std::atomic;
-import muon;
+import muon, muon::sync @public;
 import process::task @public;
 import process::worker;
+import std::lock;
 
 usz interruptDisableCounter @local = 0;
 
@@ -14,6 +15,9 @@ LinkedList{Task*} allTasks @private;            // all tracked tasks
 LinkedList{Task*} taskQueue @private;           // task that can be run
 LinkedList{Task*} terminatedQueue @private;     // task that are terminated but still referenced
 LinkedList{Task*} cleanupQueue @private;        // task awaiting cleanup
+
+Spinlock cleanupLock @private;
+Semaphore* cleanupSem @private;
 
 Task* currentTask @private;
 Task* idleTask @private;
@@ -30,6 +34,18 @@ macro lock_scheduler() @private {
 macro unlock_scheduler() @private {
     interruptDisableCounter--;
     if (!interruptDisableCounter) cpu::enable_interrupts();
+}
+
+macro IntGuard @lock_cleanup() @private {
+	cleanupLock.acquire();
+	IntGuard g;
+	g.disable();
+	return g;
+}
+
+macro @unlock_cleanup(IntGuard #g) @private {
+	#g.restore();
+	cleanupLock.release();
 }
 
 macro schedule_next_preempt_event() => timing::schedule_nano(PREEMPT_INTERVAL_NANO, &scheduler::preempt_handler);
@@ -51,9 +67,11 @@ fn void? init() {
     idleTask = task;
 
     // setup terminated_tasks_cleanup
-    Task* worker = task::create(&worker::terminated_tasks_cleanup, state: SUSPENDED, parent: task)!;
+	cleanupSem = semaphore::alloc();
+    Task* worker = task::create(&worker::terminated_tasks_cleanup, parent: task)!;
     task::create_handle(idleTask, worker)!;
     cleanupTask = worker;
+	scheduler::enqueue_task(cleanupTask);
 
     currentTask = idleTask;
 }
@@ -164,12 +182,14 @@ macro enqueue_terminated_task(Task* task) {
     @require task != null
 *>
 macro enqueue_awaiting_cleanup_task(Task* task) {
-    lock_scheduler();
-    defer unlock_scheduler();
+    IntGuard guard = @lock_cleanup();
 
     log::debug("enqueue task %d (awaiting cleanup)", task.id);
 
     cleanupQueue.add(task);
+    @unlock_cleanup(guard);
+
+	cleanupSem.signal();
 }
 
 macro check_other_terminated_tasks() {
