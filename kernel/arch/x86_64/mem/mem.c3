@@ -5,13 +5,13 @@ import muon::boot;
 import muon::log;
 
 import mem::allocator::buddy;
-import std::lock;
+import muon::sync;
 
 const uptr LEGACY_BIOS_BASE = 0x0;
 const uptr LEGACY_BIOS_LIMIT = 0xfffff;
 
 BuddyAllocator kAllocator @local;
-Spinlock lock, plock @local;
+IrqSpinlock lock @local;
 fn Allocator get_allocator() => &kAllocator;
 
 faultdef MEMORY_UNAVAILABLE;
@@ -85,26 +85,20 @@ macro usz page_size() => pmm::FRAME_SIZE;
 macro usz pages(bytes) => vmm::@pages(bytes);
 
 fn uptr? alloc_pages(usz pages, bool clear = false) {
-	plock.acquire();
-    defer plock.release();
-
 	uptr addr = vmm::@phys((uptr)pmm::alloc(pages)!);
-
 	if (clear) $$memset((char*)addr, (char)0, pages*pmm::FRAME_SIZE, false, (usz)1);
 	return addr;
 }
 
 fn void? free_pages(uptr addr, usz pages) {
-	plock.acquire();
-    defer plock.release();
     pmm::free((PhysAddr)(addr - vmm::@phys(0)), pages)!;
 }
 
 fn void* alloc(usz bytes) {
     lock.acquire();
     defer lock.release();
-
     void* ptr = (void*)kAllocator.acquire(bytes)!!;
+
     log::debug("KERNEL ALLOCATOR - NEW ALLOCATION of %d bytes at %x (usage %d%)", bytes, ptr, ((double)kAllocator.usedMemory / kAllocator.totalMemory)*100);
     return ptr;
 }

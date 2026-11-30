@@ -1,6 +1,7 @@
 module mem::pmm;
 
 import muon::log;
+import muon::sync;
 
 alias BitmapRow = ulong;
 typedef PhysAddr = inline uptr;
@@ -14,6 +15,8 @@ faultdef OUT_OF_MEMORY, INVALID_FRAME_INDEX;
 
 const usz FRAME_SIZE = 0x1000;
 const usz BITMAP_FRAMES_PER_ROW = (BitmapRow::size * 8);
+
+IrqSpinlock lock @local;
 
 BitmapRow[] pmap @private; // TODO: replace with std::collections::bitmap
 usz pmapSize @local = 0;
@@ -136,6 +139,9 @@ fn PhysAddr? alloc_series(usz size) {
     @require frames >= 1
 *>
 fn PhysAddr? alloc(usz frames = 1) {
+	lock.acquire();
+	defer lock.release();
+
     if (frames == 1) {
         return alloc_single()!;
     } else {
@@ -148,6 +154,9 @@ fn PhysAddr? alloc(usz frames = 1) {
 *>
 fn void? free(PhysAddr addr, usz frames = 1) {
     usz frame = @frame_of(addr);
+
+	lock.acquire();
+	defer lock.release();
 
     for (usz i=0; i<frames; i++) {
         if (get(frame+i)! == USED) {
