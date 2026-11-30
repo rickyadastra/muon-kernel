@@ -55,7 +55,10 @@ fn InterruptStack* timer_fired(InterruptStack* stack) @private {
 
     InterruptStack** stackPtr = &stack;
     serve_timer_events(curTime, stackPtr)!!;
+
+	lock.acquire();
     if (try event = timerEvents.first() && event.timestamp > curTime) timer.set(event.timestamp, timeSource); 
+	lock.release();
 
     return *stackPtr;
 }
