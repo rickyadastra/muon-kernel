@@ -4,12 +4,13 @@ import std::atomic;
 import std::collections;
 import process;
 import process::scheduler @public;
-import muon::authority;
+import muon::authority, muon::sync;
 import arch::mem;
 import lang;
 
 struct Semaphore (KernelObject) {
-    Atomic{usz} value;
+    usz value;
+	IrqSpinlock lock;
     LinkedList{Task*} queue;
     RefCount refcount;
 }
@@ -19,34 +20,32 @@ fn void Semaphore.track_ref(&self) @dynamic => self.refcount.increment();
 fn void Semaphore.drop_ref(&self) @dynamic => self.refcount.decrement();
 
 fn void Semaphore.wait(&self) {
-    scheduler::lock_scheduler();
+	self.lock.@guarded() {
+		// if a resource is available take it and exit 
+		if (self.value > 0) {
+			self.value--;
+			return;
+		}
 
-    // if a resource is available take it and exit 
-    if (self.value.load() > 0) {
-        self.value.decrement();
-        scheduler::unlock_scheduler();
-        return;
-    }
+		Task* curr = scheduler::get_current_task();
+		task::block(curr);
+		self.queue.add(curr);
+	};
 
-    Task* curr = scheduler::get_current_task();
-    task::block(curr);
-    self.queue.add(curr);
-    scheduler::unlock_scheduler();
     task::yield();
 }
 
 fn void Semaphore.signal(&self) {
-    scheduler::lock_scheduler();
-    defer scheduler::unlock_scheduler();
-    
-    if (!self.queue.is_empty()) {
-        Task* task = self.queue.remove_at(0)!!;
-        task.state = READY;
-        scheduler::enqueue_task(task);
+	self.lock.@guarded() {
+		if (!self.queue.is_empty()) {
+			Task* task = self.queue.remove_at(0)!!;
+			task.state = READY;
+			scheduler::enqueue_task(task);
 
-    } else {
-        self.value.increment();
-    }
+		} else {
+			self.value++;
+		}
+	};
 }
 
 fn Semaphore* alloc() @private {
@@ -66,7 +65,7 @@ macro Semaphore*? resolve_handle_to_sem(Handle handle, ObjectRights rights = {})
 *>
 fn Handle? create(usz initialValue) {
     Semaphore* s = alloc();
-    s.value.store(initialValue);
+    s.value = initialValue;
 
     // create handle for semaphore in current task and track it
     Handle handle = scheduler::get_current_task().handles.insert(s, {})!;

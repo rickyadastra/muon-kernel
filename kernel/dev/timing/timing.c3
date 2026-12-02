@@ -14,12 +14,12 @@ KernelTime bootTime @private;
 // timer subsystem
 Timer timer @private;
 LinkedList{TimerEvent*} timerEvents @private;
-Spinlock lock @private;
+IrqSpinlock lock @private;
 
+<*
+	@require lock.is_acquired()
+*>
 fn TimerEvent*? add_timer_event(TimerEvent event) @private {
-    lock.acquire();
-    defer lock.release();
-
     TimerEvent* ev = mem::alloc(TimerEvent::size);
     *ev = event;
 
@@ -49,26 +49,33 @@ macro ticks_to_nano(ulong ticks) => @ticks_convert(ticks, 1e9);
 macro ticks_to_micro(ulong ticks) => @ticks_convert(ticks, 1e6);
 macro ticks_to_milli(ulong ticks) => @ticks_convert(ticks, 1e3);
 
+<*
+	@require lock.is_acquired()
+*>
 fn void? serve_timer_events(KernelTime currentTime, any ctx) @private {
     while (try e = timerEvents.first() && e.timestamp <= currentTime) {
-        if (!e.isCancelled) {
-            if (e.context == null) e.context = ctx;
-            e.callback(e);
-        }
-
-        lock.acquire();
         TimerEvent* ev = timerEvents.remove_at(0)!!;
+
+		lock.@yield() {
+			if (!e.isCancelled) {
+				if (e.context == null) e.context = ctx;
+				e.callback(e);
+			}
+		};
+
         mem::free(ev);
-        lock.release();
     }
 }
 
 fn TimerEvent* schedule_nano(ulong nano, TimerCallbackFn callback, any context = null, KernelTime since = 0) {
     ulong deltaTicks = (ulong) (nano * (timeSource.get_frequency() / 1e9));
     KernelTime deadline = (since > 0 ? since : timeSource.read()) + deltaTicks;
-    TimerEvent* newEvent = add_timer_event({deadline, callback, context, false})!!;
+	TimerEvent* newEvent;
 
-    if (try event = timerEvents.first() && event.timestamp >= deadline) timer.set(deadline, timeSource);
+	lock.@guarded() {
+		newEvent = add_timer_event({deadline, callback, context, false})!!;
+		if (try head = timerEvents.first() && head.timestamp >= deadline) timer.set(deadline, timeSource);
+	};
 
     return newEvent;
 }

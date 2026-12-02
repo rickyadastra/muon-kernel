@@ -111,7 +111,8 @@ macro prepare_cleanup(Task* task) {
 
     task.state = CLEANUP;
     scheduler::enqueue_awaiting_cleanup_task(task);
-    resume(scheduler::cleanupTask);
+	scheduler::drop_task(task);
+    scheduler::cleanupSem.signal();
 }
 
 <*

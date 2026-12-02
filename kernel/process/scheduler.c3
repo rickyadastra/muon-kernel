@@ -4,9 +4,10 @@ import arch;
 import dev::timing;
 import std::collections;
 import std::atomic;
-import muon;
+import muon, muon::sync @public;
 import process::task @public;
 import process::worker;
+import std::lock;
 
 usz interruptDisableCounter @local = 0;
 
@@ -14,6 +15,9 @@ LinkedList{Task*} allTasks @private;            // all tracked tasks
 LinkedList{Task*} taskQueue @private;           // task that can be run
 LinkedList{Task*} terminatedQueue @private;     // task that are terminated but still referenced
 LinkedList{Task*} cleanupQueue @private;        // task awaiting cleanup
+
+IrqSpinlock cleanupLock @private;
+Semaphore* cleanupSem @private;
 
 Task* currentTask @private;
 Task* idleTask @private;
@@ -51,9 +55,11 @@ fn void? init() {
     idleTask = task;
 
     // setup terminated_tasks_cleanup
-    Task* worker = task::create(&worker::terminated_tasks_cleanup, state: SUSPENDED, parent: task)!;
+	cleanupSem = semaphore::alloc();
+    Task* worker = task::create(&worker::terminated_tasks_cleanup, parent: task)!;
     task::create_handle(idleTask, worker)!;
     cleanupTask = worker;
+	scheduler::enqueue_task(cleanupTask);
 
     currentTask = idleTask;
 }
@@ -86,9 +92,9 @@ fn Task* pick_next_ready_task() @private {
     
     if (!taskQueue.is_empty()) {
         nextTask = taskQueue.remove_at(0)!!;
-        log::debug("pick task %d", nextTask.id);
+        log::trace("pick task %d", nextTask.id);
     } else {
-        log::debug("pick idle");
+        log::trace("pick idle");
         nextTask = idleTask;
     }
 
@@ -135,7 +141,7 @@ macro enqueue_task(Task* task) {
     lock_scheduler();
     defer unlock_scheduler();
 
-    log::debug("enqueue task %d", task.id);
+    log::trace("enqueue task %d", task.id);
 
     taskQueue.add(task);
 }
@@ -155,7 +161,7 @@ macro enqueue_terminated_task(Task* task) {
     lock_scheduler();
     defer unlock_scheduler();
 
-    log::debug("enqueue task %d (terminated)", task.id);
+    log::trace("enqueue task %d (terminated)", task.id);
 
     terminatedQueue.add(task);
 }
@@ -164,12 +170,10 @@ macro enqueue_terminated_task(Task* task) {
     @require task != null
 *>
 macro enqueue_awaiting_cleanup_task(Task* task) {
-    lock_scheduler();
-    defer unlock_scheduler();
-
-    log::debug("enqueue task %d (awaiting cleanup)", task.id);
-
-    cleanupQueue.add(task);
+    log::trace("enqueue task %d (awaiting cleanup)", task.id);
+	cleanupLock.@guarded() {
+		cleanupQueue.add(task);
+	};
 }
 
 macro check_other_terminated_tasks() {

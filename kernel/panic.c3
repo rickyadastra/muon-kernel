@@ -2,7 +2,9 @@ module muon;
 
 import arch;
 
-bool inPanic = false;
+bool inPanic @local = false;
+
+macro bool is_in_panic() => inPanic;
 
 macro panic(String message, String file = $$FILE, String function = $$FUNC, int line = $$LINE, bool backtrace = true) @noreturn {
 	@panic_with_extra(message, file: file, function: function, line: (uint)line) {

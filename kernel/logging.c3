@@ -1,6 +1,6 @@
 module muon::log;
 
-import muon::debug;
+import muon, muon::debug, muon::sync;
 import dev::serial, dev::timing;
 import string::formatting;
 
@@ -36,6 +36,16 @@ const String[] PANIC_SPLASH_MESSAGES = {
 };
 
 Serial* serial @private;
+IrqSpinlock logLock;
+Formatter formatter @private;
+
+macro acquire_lock() @local {
+	if (!muon::is_in_panic()) logLock.acquire();
+}
+
+macro release_lock() @local {
+	logLock.release();
+}
 
 macro @out(Serial* #serial, ...) @local {
 	$for var $i = 0; $i < $vaarg.len; $i++:
@@ -52,7 +62,7 @@ macro @out(Serial* #serial, ...) @local {
 }
 
 macro @set_ansi_color(#color) @local {
-	$if !$feat(ANSI_COLORS_NO): 
+	$if !$feat(ANSI_COLORS_NO):
 		serial.write(#color); 
 	$endif
 }
@@ -64,11 +74,14 @@ macro @reset_ansi_color() @local {
 }
 
 fn void printp(String s) {
+	acquire_lock();
+	defer release_lock();
 	serial.write(s);
 }
 
 fn void print(String format, args..., char terminator = '\0') {
-    Formatter formatter;
+	acquire_lock();
+	defer release_lock();
 	String? f = formatter.format(format, ...args);
 
 	// fault during formatting pass
@@ -81,9 +94,12 @@ fn void print(String format, args..., char terminator = '\0') {
     serial.put(terminator);
 }
 
+<*
+	@require !logLock.is_acquired() : "Log re-entry detected"
+*>
 fn void log(String format, args..., LogLevel level = INFO, String callee = "?", char terminator = '\0') {
-    Formatter formatter;
-
+	acquire_lock();
+	defer release_lock();
 	@set_ansi_color(level.ansiColor);
 
 	// print log time
@@ -130,7 +146,9 @@ macro error(String format, args..., char terminator = '\n')
 	=> log(format, ...args, level: LogLevel.ERROR, callee: $$MODULE, terminator: terminator);
 
 macro void printn(String format, args...) => print(format, ...args, terminator: '\n');
-macro void newline() => serial.put('\n');
+macro void newline() {
+	serial.put('\n');
+}
 
 fn void panic_internal(String doodle, String reason, String file, String function, uint line) @local {
 	newline();
@@ -138,7 +156,7 @@ fn void panic_internal(String doodle, String reason, String file, String functio
 
 	@out(serial, "[" +++ LogLevel.PANIC.label +++ "] ", doodle, "\n");
 
-	@out(serial, "  panic reason: \"", reason, "\"\n");
+	@out(serial, "  panic reason: ", reason, "\n");
 
     if (function.len > 0) {
 		// print panicked function
