@@ -16,7 +16,7 @@ LinkedList{Task*} taskQueue @private;           // task that can be run
 LinkedList{Task*} terminatedQueue @private;     // task that are terminated but still referenced
 LinkedList{Task*} cleanupQueue @private;        // task awaiting cleanup
 
-Spinlock cleanupLock @private;
+IrqSpinlock cleanupLock @private;
 Semaphore* cleanupSem @private;
 
 Task* currentTask @private;
@@ -34,18 +34,6 @@ macro lock_scheduler() @private {
 macro unlock_scheduler() @private {
     interruptDisableCounter--;
     if (!interruptDisableCounter) cpu::enable_interrupts();
-}
-
-macro IrqGuard @lock_cleanup() @private {
-	cleanupLock.acquire();
-	IrqGuard g;
-	g.disable();
-	return g;
-}
-
-macro @unlock_cleanup(IrqGuard #g) @private {
-	#g.restore();
-	cleanupLock.release();
 }
 
 macro schedule_next_preempt_event() => timing::schedule_nano(PREEMPT_INTERVAL_NANO, &scheduler::preempt_handler);
@@ -182,14 +170,10 @@ macro enqueue_terminated_task(Task* task) {
     @require task != null
 *>
 macro enqueue_awaiting_cleanup_task(Task* task) {
-    IrqGuard guard = @lock_cleanup();
-
     log::trace("enqueue task %d (awaiting cleanup)", task.id);
-
-    cleanupQueue.add(task);
-    @unlock_cleanup(guard);
-
-	cleanupSem.signal();
+	cleanupLock.@guarded() {
+		cleanupQueue.add(task);
+	};
 }
 
 macro check_other_terminated_tasks() {
