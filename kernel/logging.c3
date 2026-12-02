@@ -36,7 +36,7 @@ const String[] PANIC_SPLASH_MESSAGES = {
 };
 
 Serial* serial @private;
-IrqSpinlock logLock @private;
+IrqSpinlock logLock;
 Formatter formatter @private;
 
 macro acquire_lock() @local {
@@ -94,6 +94,9 @@ fn void print(String format, args..., char terminator = '\0') {
     serial.put(terminator);
 }
 
+<*
+	@require !logLock.is_acquired() : "Log re-entry detected"
+*>
 fn void log(String format, args..., LogLevel level = INFO, String callee = "?", char terminator = '\0') {
 	acquire_lock();
 	defer release_lock();
@@ -153,7 +156,7 @@ fn void panic_internal(String doodle, String reason, String file, String functio
 
 	@out(serial, "[" +++ LogLevel.PANIC.label +++ "] ", doodle, "\n");
 
-	@out(serial, "  panic reason: \"", reason, "\"\n");
+	@out(serial, "  panic reason: ", reason, "\n");
 
     if (function.len > 0) {
 		// print panicked function

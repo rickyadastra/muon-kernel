@@ -22,11 +22,10 @@ fn InterruptStack* pagefault_handler(InterruptStack* stack, KnownInterrupt intr)
     String presence = errorCode.present ? "present" : "non-present";
     String privilege = errorCode.user ? "user" : "kernel";
 
-    log::error("Page fault @ %x. Tried to %s a %s page in %s mode.", cpu::read_cr2(), action, presence, privilege);
-    log::error("Program counter (RIP) was %x", stack.rip);
-
 	muon::@panic_with_extra("fatal page fault") {
     	interrupts::@print_context(stack, intr);
+    	
+		log::print("\nPage fault @ %x, tried to %s a %s page in %s mode", cpu::read_cr2(), action, presence, privilege);
 
 		log::printp("\nBacktrace:\n");
 		debug::print_backtrace_from(stack.rip, stack.rsp);
