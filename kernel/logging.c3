@@ -80,6 +80,8 @@ fn void printp(String s) {
 }
 
 fn void print(String format, args..., char terminator = '\0') {
+	acquire_lock();
+	defer release_lock();
 	String? f = formatter.format(format, ...args);
 
 	// fault during formatting pass
@@ -88,8 +90,6 @@ fn void print(String format, args..., char terminator = '\0') {
         return;
     }
 
-	acquire_lock();
-	defer release_lock();
     serial.write(f);
     serial.put(terminator);
 }
