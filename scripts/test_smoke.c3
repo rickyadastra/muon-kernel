@@ -134,6 +134,11 @@ fn int main(String[] args) {
 		return 1;
 	}
 
+	String[] mmd_modules_cmd = { "mmd", "-i", "fat-test.img", "::/EFI/BOOT/modules" };
+	if (!execute_step("Creating /EFI/BOOT/modules directory", mmd_modules_cmd)) {
+		return 1;
+	}
+
 	String[] mcopy_boot_cmd = { "mcopy", "-i", "fat-test.img", ".build/boson/boson.efi", "::/EFI/BOOT/BOOTX64.EFI" };
 	if (!execute_step("Copying BOOTX64.EFI", mcopy_boot_cmd)) {
 		return 1;
@@ -144,7 +149,7 @@ fn int main(String[] args) {
 		return 1;
 	}
 
-	String[] mcopy_sym_cmd = { "mcopy", "-i", "fat-test.img", ".build/muon/muon-test.sym", "::/EFI/BOOT/muon.sym" };
+	String[] mcopy_sym_cmd = { "mcopy", "-i", "fat-test.img", ".build/muon/muon-test.sym", "::/EFI/BOOT/modules/muon.sym" };
 	if (!execute_step("Copying muon.sym", mcopy_sym_cmd)) {
 		return 1;
 	}
