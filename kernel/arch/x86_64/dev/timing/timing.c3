@@ -54,11 +54,11 @@ fn InterruptStack* timer_fired(InterruptStack* stack) @private {
     log::debug("Timer fired! %d events waiting. Time is %d", timerEvents.size, curTime);
 
     InterruptStack** stackPtr = &stack;
-    serve_timer_events(curTime, stackPtr)!!;
 
-	lock.acquire();
-    if (try event = timerEvents.first() && event.timestamp > curTime) timer.set(event.timestamp, timeSource); 
-	lock.release();
+	lock.@guarded() {
+		serve_timer_events(curTime, stackPtr)!!;
+		if (try event = timerEvents.first() && event.timestamp > curTime) timer.set(event.timestamp, timeSource); 
+	};
 
     return *stackPtr;
 }
