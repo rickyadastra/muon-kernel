@@ -64,7 +64,7 @@ fn TableEntry construct_entry(bool present = false, bool readWrite = false, bool
 
 fn PageTable? create_table() @private {
     uptr ptr = pmm::alloc()!;
-    log::debug("new table @ %x", ptr);
+    log::trace("new table @ %x", ptr);
     return @as_table(ptr);
 }
 
@@ -73,7 +73,7 @@ fn bool? free_table(PageTable table, uptr tablePhysPtr = (uptr)table.ptr) @local
         if (table.get(i) != (TableEntry){}) return false;
     }
 
-    log::debug("delete table @ %x", tablePhysPtr);
+    log::trace("delete table @ %x", tablePhysPtr);
     pmm::free((PhysAddr)tablePhysPtr)!;
     return true;
 }

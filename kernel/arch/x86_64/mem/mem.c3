@@ -99,7 +99,7 @@ fn void* alloc(usz bytes) {
     defer lock.release();
     void* ptr = (void*)kAllocator.acquire(bytes)!!;
 
-    log::debug("KERNEL ALLOCATOR - NEW ALLOCATION of %d bytes at %x (usage %d%)", bytes, ptr, ((double)kAllocator.usedMemory / kAllocator.totalMemory)*100);
+    log::trace("KERNEL ALLOCATOR - NEW ALLOCATION of %d bytes at %x (usage %d%)", bytes, ptr, ((double)kAllocator.usedMemory / kAllocator.totalMemory)*100);
     return ptr;
 }
 
@@ -110,6 +110,6 @@ fn void free(void* ptr) {
     if (catch kAllocator.release(ptr)) {
         log::warn("Attempted free on null pointer.");
     } else {
-        log::debug("KERNEL ALLOCATOR - FREED %x (usage %d%)", ptr, ((double)kAllocator.usedMemory / kAllocator.totalMemory)*100);
+        log::trace("KERNEL ALLOCATOR - FREED %x (usage %d%)", ptr, ((double)kAllocator.usedMemory / kAllocator.totalMemory)*100);
     }
 }

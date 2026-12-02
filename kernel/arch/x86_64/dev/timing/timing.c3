@@ -51,7 +51,7 @@ fn void? init() {
 
 fn InterruptStack* timer_fired(InterruptStack* stack) @private {
     KernelTime curTime = timeSource.read();
-    log::debug("Timer fired! %d events waiting. Time is %d", timerEvents.size, curTime);
+    log::trace("Timer fired! %d events waiting. Time is %d", timerEvents.size, curTime);
 
     InterruptStack** stackPtr = &stack;
 

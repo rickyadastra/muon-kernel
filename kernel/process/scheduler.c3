@@ -104,9 +104,9 @@ fn Task* pick_next_ready_task() @private {
     
     if (!taskQueue.is_empty()) {
         nextTask = taskQueue.remove_at(0)!!;
-        log::debug("pick task %d", nextTask.id);
+        log::trace("pick task %d", nextTask.id);
     } else {
-        log::debug("pick idle");
+        log::trace("pick idle");
         nextTask = idleTask;
     }
 
@@ -153,7 +153,7 @@ macro enqueue_task(Task* task) {
     lock_scheduler();
     defer unlock_scheduler();
 
-    log::debug("enqueue task %d", task.id);
+    log::trace("enqueue task %d", task.id);
 
     taskQueue.add(task);
 }
@@ -173,7 +173,7 @@ macro enqueue_terminated_task(Task* task) {
     lock_scheduler();
     defer unlock_scheduler();
 
-    log::debug("enqueue task %d (terminated)", task.id);
+    log::trace("enqueue task %d (terminated)", task.id);
 
     terminatedQueue.add(task);
 }
@@ -184,7 +184,7 @@ macro enqueue_terminated_task(Task* task) {
 macro enqueue_awaiting_cleanup_task(Task* task) {
     IrqGuard guard = @lock_cleanup();
 
-    log::debug("enqueue task %d (awaiting cleanup)", task.id);
+    log::trace("enqueue task %d (awaiting cleanup)", task.id);
 
     cleanupQueue.add(task);
     @unlock_cleanup(guard);
