@@ -32,6 +32,7 @@ fn CommandOutput run_command(String[] cmd) {
 }
 
 fn bool execute_step(String step_name, String[] cmd) {
+	io::eprintfn(step_name);
 	CommandOutput res = run_command(cmd);
 	if (res.exitCode != 0) {
 		io::eprintfn("[FAIL] Error during '%s' (exit code %d):", step_name, res.exitCode);
@@ -84,7 +85,19 @@ fn int main(String[] args) {
 		return 1;
 	}
 
-	// 2. Strip test ELF
+	// 2. Strip test ELF and build symbols file
+	String[] symgen_cmd = {
+		"c3c", "compile-run", 
+		"scripts/symgen.c3", 
+		"--run-once",
+		"--",
+		".build/muon/muon-test.elf",
+		".build/muon/muon-test.sym"
+	};
+	if (!execute_step("Extracting symbols from compiled kernel", symgen_cmd)) {
+		return 1;
+	}
+
 	String[] strip_cmd = {
 		"strip", ".build/muon/muon-test.elf"
 	};
@@ -131,6 +144,11 @@ fn int main(String[] args) {
 		return 1;
 	}
 
+	String[] mcopy_sym_cmd = { "mcopy", "-i", "fat-test.img", ".build/muon/muon-test.sym", "::/EFI/BOOT/muon.sym" };
+	if (!execute_step("Copying muon.sym", mcopy_sym_cmd)) {
+		return 1;
+	}
+
 	// 5. Launch QEMU
 	String[] qemu_cmd = {
 		"qemu-system-x86_64",
@@ -146,6 +164,7 @@ fn int main(String[] args) {
 		"-monitor", "none"
 	};
 
+	io::eprintfn("Launching tests on QEMU...");
 	CommandOutput qemu_res = run_command(qemu_cmd);
 	if (qemu_res.exitCode == -1) {
 		io::eprintfn("[FAIL] Failed to launch QEMU: %s", qemu_res.output);
