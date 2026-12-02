@@ -151,6 +151,7 @@ fn int main(String[] args) {
 
 	// 5. Launch QEMU
 	String[] qemu_cmd = {
+		"timeout", "-k", "5", "60s",
 		"qemu-system-x86_64",
 		"-bios", "/usr/share/ovmf/OVMF.fd",
 		"-net", "none",
