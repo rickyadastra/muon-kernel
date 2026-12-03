@@ -34,6 +34,10 @@ macro void @print_context(InterruptStack* #stack, KnownInterrupt intr) @private 
 
 fn InterruptStack* exception_handler(InterruptStack* stack) @private {
     KnownInterrupt intr = KnownInterrupt::from_ordinal(stack.irq);
+	IrqGuard guard;
+
+	guard.disable();
+	defer guard.restore();
 
     switch (intr) {
         case KnownInterrupt.PAGE_FAULT:
