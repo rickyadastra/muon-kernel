@@ -39,14 +39,6 @@ Serial* serial @private;
 IrqSpinlock logLock;
 Formatter formatter @private;
 
-macro acquire_lock() @local {
-	if (!muon::is_in_panic()) logLock.acquire();
-}
-
-macro release_lock() @local {
-	logLock.release();
-}
-
 macro @out(Serial* #serial, ...) @local {
 	$for var $i = 0; $i < $vaarg.len; $i++:
 		$switch $Typeof($vaarg[$i]):
@@ -74,61 +66,61 @@ macro @reset_ansi_color() @local {
 }
 
 fn void printp(String s) {
-	acquire_lock();
-	defer release_lock();
+	logLock.acquire();
+	defer logLock.release();
 	serial.write(s);
 }
 
 fn void print(String format, args..., char terminator = '\0') {
-	acquire_lock();
-	defer release_lock();
-	String? f = formatter.format(format, ...args);
+	logLock.@guarded() {
+		String? f = formatter.format(format, ...args);
 
-	// fault during formatting pass
-    if (catch e = f) {
-		@out(serial, "\n\t*** Fault while formatting string \"", format, "\" : ", e.description, "\n");
-        return;
-    }
+		// fault during formatting pass
+		if (catch e = f) {
+			@out(serial, "\n\t*** Fault while formatting string \"", format, "\" : ", e.description, "\n");
+			return;
+		}
 
-    serial.write(f);
-    serial.put(terminator);
+		serial.write(f);
+		serial.put(terminator);
+	};
 }
 
 <*
 	@require !logLock.is_acquired() : "Log re-entry detected"
 *>
 fn void log(String format, args..., LogLevel level = INFO, String callee = "?", char terminator = '\0') {
-	acquire_lock();
-	defer release_lock();
-	@set_ansi_color(level.ansiColor);
+	logLock.@guarded() {
+		@set_ansi_color(level.ansiColor);
 
-	// print log time
-	ulong totalUs = timing::get_uptime_us();
-	ulong seconds = totalUs / 1_000_000;
-	ulong microseconds = totalUs % 1_000_000;
-	String? f = formatter.format("%4d.%06d", seconds, microseconds);
-	@out(serial, "[", f!!, "] ");
+		// print log time
+		ulong totalUs = timing::get_uptime_us();
+		ulong seconds = totalUs / 1_000_000;
+		ulong microseconds = totalUs % 1_000_000;
+		String? f = formatter.format("%4d.%06d", seconds, microseconds);
+		@out(serial, "[", f!!, "] ");
 
-	// print log level label
-	f = formatter.format("%-5s", level.label);
-	@out(serial, "[", f!!, "] ");
+		// print log level label
+		f = formatter.format("%-5s", level.label);
+		@out(serial, "[", f!!, "] ");
 
-	// print callee module
-	if (callee != "") @out(serial, "[", callee, "] ");
+		// print callee module
+		if (callee != "") @out(serial, "[", callee, "] ");
 
-	// print message
-    f = formatter.format(format, ...args);
+		// print message
+		f = formatter.format(format, ...args);
 
-	// fault during formatting pass
-    if (catch e = f) {
-		@out(serial, "\n\t*** Fault while formatting string \"", format, "\" : ", e.description, "\n");
-        return;
-    }
+		// fault during formatting pass
+		if (catch e = f) {
+			@out(serial, "\n\t*** Fault while formatting string \"", format, "\" : ", e.description, "\n");
+			return;
+		}
 
-    serial.write(f);
-    serial.put(terminator);
+		serial.write(f);
+		serial.put(terminator);
 
-	@reset_ansi_color();
+		@reset_ansi_color();
+	};
 }
 
 macro trace(String format, args..., char terminator = '\n') @weak {}
