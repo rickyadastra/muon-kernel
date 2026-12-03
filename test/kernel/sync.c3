@@ -6,15 +6,15 @@ import process;
 
 fn void semaphore_value_and_signal() {
     Semaphore sem;
-    sem.value.store(3);
-    test::@expect(sem.value.load() == 3);
+    sem.value = 3;
+    test::@expect(sem.value == 3);
 
     // signal() on empty queue increments value
     sem.signal();
-    test::@expect(sem.value.load() == 4);
+    test::@expect(sem.value == 4);
 
     sem.signal();
-    test::@expect(sem.value.load() == 5);
+    test::@expect(sem.value == 5);
 }
 
 fn void semaphore_refcount() {
