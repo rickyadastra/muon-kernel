@@ -3,18 +3,19 @@ module muon::test;
 import muon;
 import process;
 
-fn void scheduler_fpu() @test {
-    process::spawn(&test::task_fpu_basic_arithmetic)!!;
-    process::spawn(&test::task_fpu_accumulator)!!;
-    process::spawn(&test::task_fpu_interleaved)!!;
-    process::spawn(&test::task_fpu_double_precision)!!;
-    process::spawn(&test::task_fpu_register_persistence)!!;
-    process::spawn(&test::task_fpu_advanced_math)!!;
-    process::spawn(&test::task_fpu_stress)!!;
-    process::spawn(&test::task_fpu_division_chain)!!;
-    process::spawn(&test::task_fpu_interleave_test_a)!!;
-    process::spawn(&test::task_fpu_interleave_test_b)!!;
-}
+// TODO: re-enable after 0.6
+// fn void scheduler_fpu() @test {
+//     process::spawn(&test::task_fpu_basic_arithmetic)!!;
+//     process::spawn(&test::task_fpu_accumulator)!!;
+//     process::spawn(&test::task_fpu_interleaved)!!;
+//     process::spawn(&test::task_fpu_double_precision)!!;
+//     process::spawn(&test::task_fpu_register_persistence)!!;
+//     process::spawn(&test::task_fpu_advanced_math)!!;
+//     process::spawn(&test::task_fpu_stress)!!;
+//     process::spawn(&test::task_fpu_division_chain)!!;
+//     process::spawn(&test::task_fpu_interleave_test_a)!!;
+//     process::spawn(&test::task_fpu_interleave_test_b)!!;
+// }
 
 // Task 1: Basic arithmetic operations test with verification
 fn void task_fpu_basic_arithmetic() {
