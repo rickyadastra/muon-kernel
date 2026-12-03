@@ -24,7 +24,7 @@ The full milestone breakdown is available [here](MILESTONES.md).
 - [x] 📗 **Milestone 0.2** – Memory Management
 - [x] 🕹️ **Milestone 0.3** – Interrupts and Timing
 - [x] 🐎 **Milestone 0.4** – Kernel mode scheduler (cooperative round-robin)
-- [ ] 🪨 **Milestone 0.5** - Consolidation
+- [x] 🪨 **Milestone 0.5** – Consolidation
    - [x] Boson refactor to C3 (see [boson-bootloader](https://github.com/rickyadastra/boson-bootloader))
    - [x] Muon's repository refactor
    - [x] Boson's boot protocol refactor to be extensible
@@ -32,25 +32,25 @@ The full milestone breakdown is available [here](MILESTONES.md).
    - [x] Improved kernel logging module
    - [x] DWARF Interpreter and stack unwinding
    - [x] Verbose in-kernel panic handler
-   - [ ] Integration tests framework
-- [ ] 👥 **Milestone 0.6** - Userspace & System Calls
+   - [x] Integration tests framework
+- [ ] 👥 **Milestone 0.6** – Userspace & System Calls
    - [ ] GDT user segments and MSR
    - [ ] Page table creation for user processes
    - [ ] System call dispatcher via `syscall`/`sysret`
    - [ ] Capability-based rights checking
-- [ ] 💻 **Milestone 0.7** - Inter-Process Communication
+- [ ] 💻 **Milestone 0.7** – Inter-Process Communication
    - [ ] IPC mechanisms (fast path, large data)
    - [ ] Dynamic allocation syscalls
    - [ ] Message passing IPC channels
    - [ ] **Shell as a userspace program**
    - [ ] **BASIC Interpreter PoC**
-- [ ] 📁 **Milestone 0.8** - File System basics
+- [ ] 📁 **Milestone 0.8** – File System basics
    - [ ] Virtual File System (VFS) userspace daemon
    - [ ] Ramdisk loading via Boson and read-only FS
    - [ ] **BASIC I/O commands**
-- [ ] 🚌 **Milestone 0.9** - Device Drivers basics   
+- [ ] 🚌 **Milestone 0.9** – Device Drivers basics   
    *Bus enumeration, xHCI and USB drivers, TBD*
-- [ ] 🔌 **Milestone 0.10** - Basic networking   
+- [ ] 🔌 **Milestone 0.10** – Basic networking   
    *Lightweight TCP/IP network daemon, TBD*
 
 ### Milestone 0.4 Highlights

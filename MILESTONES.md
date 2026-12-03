@@ -31,3 +31,12 @@ This sections collects all completed milestones with their tasks and description
 - `wait()` and `detach()` functions
 - Synchronization primitives via Semaphore object
 - **Basic shell to launch programs**
+### 🪨 **Milestone 0.5** – Consolidation
+- Boson refactor to C3 (see [boson-bootloader](https://github.com/rickyadastra/boson-bootloader))
+- Muon's repository refactor
+- Boson's boot protocol refactor to be extensible
+- Muon symbols extraction via script
+- Improved kernel logging module
+- DWARF Interpreter and stack unwinding
+- Verbose in-kernel panic handler
+- Integration tests framework
