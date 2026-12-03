@@ -3,6 +3,17 @@ module muon::test;
 import muon;
 import process;
 
+// TODO: re-enable after 0.6
+// fn void scheduler_basics() @test {
+// 	process::spawn(&test::task_simple_counter)!!;
+//     process::spawn(&test::task_spawner)!!;
+//     process::spawn(&test::task_intensive_loop)!!;
+//     process::spawn(&test::task_quick_exit)!!;
+//     process::spawn(&test::task_conditional_logic)!!;
+//     process::spawn(&test::task_switch_logic)!!;
+//     process::spawn(&test::task_yield_stress)!!;
+// }
+
 // Task 1: Simple counter with periodic yield
 fn void task_simple_counter() {
     int counter = 0;

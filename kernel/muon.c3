@@ -11,19 +11,20 @@ fn void kmain(BootContext* ctx) {
     object::init();
 
     muon::@wrap_panic(scheduler::init());
-    muon::init();
-    scheduler::start();
-	
-    idle();
+
+	$if $defined(test::run_all):
+		scheduler::start();
+		test::run_all_and_exit($$TEST_NAMES);
+	$else
+    	muon::init();
+		scheduler::start();
+		idle();
+	$endif
 }
 
 fn void init() {
     Handle handle = process::spawn((EntryPointFn)&test)!!;
     process::detach(handle)!!;
-
-    //// Run tests (remove comments)
-    // test::prepare_scheduler();
-    // test::prepare_scheduler_fpu();
 
     log::info("Muon init complete");
 }

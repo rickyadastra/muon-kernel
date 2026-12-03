@@ -58,6 +58,7 @@ MAKEFLAGS += --no-print-directory
 all: boson muon
 boson: $(BOSON_TARGET)
 muon: $(MUON_TARGET)
+
 $(FATIMG): $(BUILD_DIR)/$(FATIMG)
 
 $(BOSON_TARGET): check-ver | $(BUILD_DIR)
@@ -67,21 +68,21 @@ $(BOSON_TARGET): check-ver | $(BUILD_DIR)
 $(MUON_TARGET): check-ver | $(BUILD_DIR)
 	@echo "[Make] Building muon kernel"
 	@$(C3C) build muon-x64 $(C3C_FLAGS) $(MUON_FLAGS)
-	@$(C3C) run muon-x64-symbols $(C3C_FLAGS) 
+	@$(C3C) run muon-x64-symbols $(C3C_FLAGS)
 
 clear:
 	@rm -rf $(BUILD_DIR)
 	@echo "[Make] Cleared build files"
 
-$(BUILD_DIR)/$(FATIMG): boson muon
+$(BUILD_DIR)/$(FATIMG): $(MUON_TARGET) boson
 	@dd if=/dev/zero of=$@ bs=1k count=1440
 	@mformat -i $@ -f 1440 ::
 	@mmd -i $@ ::/EFI
 	@mmd -i $@ ::/EFI/BOOT
 	@mmd -i $@ ::/EFI/BOOT/modules
 	@mcopy -i $@ $(BOSON_TARGET) ::/EFI/BOOT/BOOTX64.EFI
-	@mcopy -i $@ $(MUON_TARGET) ::/EFI/BOOT/muon.sys
-	@mcopy -i $@ $(BUILD_DIR)/muon/muon.sym ::/EFI/BOOT/modules/muon.sym
+	@mcopy -i $@ $< ::/EFI/BOOT/muon.sys
+	@mcopy -i $@ $(dir $<)muon.sym ::/EFI/BOOT/modules/muon.sym
 
 run: $(BUILD_DIR)/$(FATIMG)
 	$(QEMU) $(QEMU_RUN) $(QEMU_FLAGS) -drive file=$<,format=raw
@@ -89,6 +90,10 @@ run: $(BUILD_DIR)/$(FATIMG)
 debug: $(BUILD_DIR)/$(FATIMG)
 	@$(QEMU) $(QEMU_DEBUG) $(QEMU_FLAGS) -drive file=$<,format=raw &
 	@$(GDB) $(GDB_FLAGS)
+
+tests: check-ver | $(BUILD_DIR)
+	@echo "[Make] Running integration tests for muon kernel"
+	@$(C3C) compile-run scripts/test_smoke.c3 --run-once
 
 $(BUILD_DIR):
 	@mkdir -p $@

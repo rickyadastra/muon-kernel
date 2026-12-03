@@ -1,0 +1,41 @@
+name: Smoke Tests
+
+on:
+  pull_request:
+    branches: [dev]
+  push:
+    branches: [dev]
+
+jobs:
+  ktest:
+    name: Build & Run (Smoke Tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install QEMU, OVMF & mtools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            qemu-system-x86 \
+            ovmf \
+            mtools \
+            dosfstools
+
+      - name: Install C3 Compiler (c3c)
+        run: |
+          curl -L https://github.com/c3lang/c3c/releases/download/v0.8.5_1/c3-linux-static.tar.gz -o c3.tar.gz
+          tar -xzf c3.tar.gz
+          rm c3.tar.gz
+          echo "$PWD/c3" >> $GITHUB_PATH
+          echo "C3C_LIB=$PWD/c3/lib" >> $GITHUB_ENV
+          ./c3/c3c --version
+
+      - name: Run smoke tests
+        run: |
+          c3c compile-run scripts/test_smoke.c3 --run-once

@@ -4,8 +4,10 @@
   A capability-based <b>C3 x86-64 microkernel</b>; an open-source personal and academic project.
   <br><br>
   <a href="https://c3-lang.org/"><img alt="Language C3" src="https://img.shields.io/badge/Language-C3-3381ff"></a>
-  <a href="https://github.com/boyter/scc"><img alt="Total lines" src="https://sloc.xyz/github/rickyadastra/muon-kernel"/></a>
+  <a href="https://github.com/boyter/scc"><img alt="Total Lines" src="https://sloc.xyz/github/rickyadastra/muon-kernel"/></a>
   <a href="#milestones"><img alt="Language C3" src="https://img.shields.io/badge/Current_Milestone-0.4-white"></a>
+  <br>
+  <a href="https://github.com/rickyadastra/muon-kernel/actions/workflows/smoke_tests.yml"><img src="https://github.com/rickyadastra/muon-kernel/actions/workflows/smoke_tests.yml/badge.svg"></a>
 </p>
 
 ## Features
@@ -30,6 +32,7 @@ The full milestone breakdown is available [here](MILESTONES.md).
    - [x] Improved kernel logging module
    - [x] DWARF Interpreter and stack unwinding
    - [x] Verbose in-kernel panic handler
+   - [ ] Integration tests framework
 - [ ] 👥 **Milestone 0.6** - Userspace & System Calls
    - [ ] GDT user segments and MSR
    - [ ] Page table creation for user processes
