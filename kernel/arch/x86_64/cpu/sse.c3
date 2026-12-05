@@ -11,7 +11,7 @@ import muon;
 macro cr0_disable_emulation_enable_monitor() @local {
     Register cr0 = cpu::read_cr0();
 
-    cr0 &= ~(1 << CR0_EM);
+    cr0 &= ~(1u << CR0_EM);
     cr0 |= (1 << CR0_MP);
 
     cpu::write_cr0(cr0);

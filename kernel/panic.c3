@@ -38,9 +38,6 @@ macro @wrap_panic(#func) {
 
 // panicfn pointer definition for C3 builtin panic handler
 
-alias PanicFn = fn void(String message, String file, String function, int line);
-PanicFn panicfn = &panic_fn;
-
-fn void panic_fn(String message, String file = "", String function = "", int line = 0) @local {
+fn void panic_fn(String message, String file = "", String function = "", int line = 0, String fmt = "", any[] args = {}) @private {
 	panic(message, file, function, line);
 }

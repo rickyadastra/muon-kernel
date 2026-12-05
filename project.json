@@ -25,7 +25,7 @@
     "testfn": "muon::test::run_all",
     "build-dir": "./.build",
     "output": "./.build",
-    "panicfn": "muon::panicfn",
+    "panicfn": "muon::panic_fn",
     "use-stdlib": false,
     "link-libc": false,
     "no-entry": true,
