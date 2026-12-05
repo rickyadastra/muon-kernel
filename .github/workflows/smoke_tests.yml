@@ -29,7 +29,7 @@ jobs:
 
       - name: Install C3 Compiler (c3c)
         run: |
-          curl -L https://github.com/c3lang/c3c/releases/download/v0.8.5_1/c3-linux-static.tar.gz -o c3.tar.gz
+          curl -L https://github.com/c3lang/c3c/releases/download/v0.8.6/c3-linux-static.tar.gz -o c3.tar.gz
           tar -xzf c3.tar.gz
           rm c3.tar.gz
           echo "$PWD/c3" >> $GITHUB_PATH

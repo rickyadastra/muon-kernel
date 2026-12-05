@@ -63,7 +63,7 @@ fn int main(String[] args) {
 		"--linker=builtin",
 		"--no-entry",
 		"--testfn", "muon::test::run_all",
-		"--panicfn", "muon::panicfn",
+		"--panicfn", "muon::panic_fn",
 		"--target", "elf-x64",
 		"--lib", "boson_protocol",
 		"--libdir", "boot/boson/lib",
