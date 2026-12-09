@@ -41,10 +41,14 @@ fn void BitMap.set(BitMap* self, usz i) {
 
 <*
     @require i < self.size
+	@ensure self.[i] == val
 *>
 fn void BitMap.set_bool(BitMap* self, usz i, bool val) @operator([]=) {
-    if (val) self.set(i);
-    self.clear(i);
+    if (val) {
+		self.set(i);
+	} else {
+		self.clear(i);
+	}
 }
 
 <*
