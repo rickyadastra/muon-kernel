@@ -1,6 +1,7 @@
 module muon;
 
 import arch;
+import muon::log @public;
 
 bool inPanic @local = false;
 
@@ -16,6 +17,8 @@ macro panic(String message, String file = $$FILE, String function = $$FUNC, int 
 }
 
 macro @panic_with_extra(String message, String file = $$FILE, String function = $$FUNC, int line = $$LINE; @body()) {
+	log::panic_unlock();
+
 	if (inPanic == true) {
 		log::printp("\nDOUBLE PANIC! Halting now.");
 		arch::panic();
