@@ -92,6 +92,24 @@ fn usz? BitMap.find_free(BitMap* self) {
     return collections::BITMAP_FULL~;
 }
 
+fn usz? BitMap.find_free_series(BitMap* self, usz size) {
+    for (usz i=self.hint; i<self.hint + self.data.len; i++) {
+        usz rowIdx = i % (usz)self.data.len;
+        ulong row = self.data[rowIdx];
+        if (row == ulong::max) continue;
+
+        ulong inv = ~row;
+        if ($$popcount(inv) < size) continue;
+
+        for (usz j=0; j < BITS - size; j++) {
+            ulong mask = ((1ul << size) - 1) << j;
+            if ((inv & mask) == mask) return rowIdx*BITS + j;
+        }
+    }
+
+    return collections::BITMAP_FULL~;
+}
+
 fn usz BitMap.cardinality(BitMap* self) {
     usz n = 0;
     foreach (ulong row : self.data) {
