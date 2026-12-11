@@ -17,18 +17,17 @@ fn void Task.drop_ref(&self) @dynamic => self.refcount.decrement();
 *>
 macro Handle? create_handle(Task* owner, Task* task, TaskObjectRights rights = {}) => owner.handles.insert(task, (ObjectRights)rights);
 
-fn Task*? create(EntryPointFn entryPoint = null, usz stackSize = DEFAULT_KERNEL_STACK_SIZE, TaskState state = READY,
+fn Task*? create(EntryPointFn entryPoint = null, usz stackSize = stack::DEFAULT_KERNEL_PAGES, TaskState state = READY,
                 Task* parent = scheduler::get_current_task()) @private {
-    if (stackSize < DEFAULT_KERNEL_STACK_SIZE) return INIT_STACK_TOO_SMALL~;
+    if (stackSize < stack::DEFAULT_KERNEL_PAGES) return INIT_STACK_TOO_SMALL~;
 
 	scheduler::lock_scheduler();
 	defer scheduler::unlock_scheduler();
 
-    uptr? stackBase;
+    Stack stack;
     if (entryPoint != null && stackSize > 0) {
         // TODO: move stack setup in TaskSpace.init
-        stackBase = mem::alloc_pages(stackSize);
-        if (catch stackBase) return task::INIT_STACK_FAIL~;
+        stack = stack::alloc_kernel(stackSize)!;
     }
     
     Task* task = mem::alloc(Task::size);
@@ -50,12 +49,11 @@ fn Task*? create(EntryPointFn entryPoint = null, usz stackSize = DEFAULT_KERNEL_
     if (parent != null) task.track_ref();
 
     if (entryPoint != null && stackSize > 0) {
-        task.taskStackBase = (void*)stackBase!;
-        task.taskStackSize = stackSize;
-        task.context.init(entryPoint, stackBase, stackBase+stackSize*mem::page_size(), task.spawnInfo)!;
+        task.kernelStack = stack;
+        task.context.init(entryPoint, stack.base, stack.top, task.spawnInfo);
     }
 
-    log::debug("Task #%d created, stack %x-%x", task.id, stackBase, stackBase+stackSize*mem::page_size())!;
+    log::debug("Task #%d created, stack %x-%x", task.id, stack.base, stack.top);
 
     object::register(task);
     scheduler::track_task(task);
@@ -64,9 +62,7 @@ fn Task*? create(EntryPointFn entryPoint = null, usz stackSize = DEFAULT_KERNEL_
 }
 
 fn void? destroy(Task* task) @private {
-    if (task.taskStackBase != null) {
-        mem::free_pages((uptr)task.taskStackBase, task.taskStackSize)!;
-    }
+    stack::free_kernel(task.kernelStack)!;
 
     if (task.spawnInfo.commandLine.ptr != null) mem::free(task.spawnInfo.commandLine.ptr);
 
