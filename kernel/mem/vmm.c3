@@ -51,11 +51,11 @@ fn void? map(uptr paddr, uptr vaddr, usz len = paging::PageSize.NORMAL.size, Pag
     }
 }
 
-fn void? unmap(uptr vaddr, usz len = paging::PageSize.NORMAL.size, PageTable table = kernelAddrSpace.pageTable) {
+fn void? unmap(uptr vaddr, usz len = paging::PageSize.NORMAL.size, PageTable table = kernelAddrSpace.pageTable, uptr* paddr = null) {
     usz unmappedBytes = 0;
 
     while (unmappedBytes < len) {
-        unmappedBytes += paging::unmap(table, vaddr)!;
+        unmappedBytes += paging::unmap(table, vaddr + unmappedBytes, paddr)!;
     }
 }
 
