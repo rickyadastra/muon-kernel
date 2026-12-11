@@ -288,7 +288,7 @@ fn usz? unmap_impl_direct(PagingPath path, PageTable table, PhysAddr* physFrame)
     return bytes;
 }
 
-fn usz? unmap(PageTable table, uptr vaddr) @private {
+fn usz? unmap(PageTable table, uptr vaddr, uptr* paddr = null) @private {
     PagingPath path = @addr_path(vaddr);
     log::debug("unmapping vaddr: %x (%d %d %d %d)", vaddr, path.pml4e, path.pdpte, path.pde, path.pte);
 
@@ -303,6 +303,7 @@ fn usz? unmap(PageTable table, uptr vaddr) @private {
 
     invalidate(vaddr);
 
+	if (paddr != null) *paddr = physFrameAddr;
     return bytes;
 }
 
@@ -314,7 +315,7 @@ fn void invalidate(uptr addr) @local {
     asm {
         movq $rax, ((ulong) addr);
     }
-    asm("invlpg %rax");   
+    asm("invlpg (%rax)");   
 }
 
 fn void flush() @local {
