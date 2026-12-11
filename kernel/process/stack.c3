@@ -79,7 +79,6 @@ fn Stack? alloc_kernel(usz pages) {
 }
 
 fn void? free_kernel(Stack stack) {
-	log::warn("should free stack @ %x:%x", stack.base, stack.top);
 	usz i = @vaddr_to_slot(stack.base);
 	usz len = (stack.get_size() / paging::PAGE_SIZE) + GUARD_PAGES;
 
