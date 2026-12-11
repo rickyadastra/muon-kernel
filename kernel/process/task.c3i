@@ -3,11 +3,11 @@ module process::task;
 import arch::mem;
 import dev::timing;
 import muon::authority;
+import process::stack;
 
 faultdef INIT_STACK_FAIL, INIT_STACK_TOO_SMALL, INIT_SPAWN_INFO_FAIL, INIT_SELF_HANDLE_FAIL,
     INIT_SPAWN_HANDLES_FAIL;
 
-const usz DEFAULT_KERNEL_STACK_SIZE = 8;
 const usz MAX_SPAWN_INFO_EXTRA_HANDLE = 16;
 
 enum TaskState : uint {
@@ -26,9 +26,7 @@ struct Task (KernelObject) {
     TaskState state;
     TaskContext context;
     // TaskSpace* space;  TODO: implement user-mode and distinct spaces (#16)
-    // void* kernelStack; TODO: implement stack to use when doing a syscall from a user-mode task (#16)
-    void* taskStackBase;
-    usz taskStackSize;
+    Stack kernelStack;
 
     int exitStatus;
 	ulong timeOfArrival;

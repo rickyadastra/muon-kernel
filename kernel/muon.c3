@@ -10,7 +10,7 @@ fn void kmain(BootContext* ctx) {
 	debug::load_symbols(ctx.modules);
     object::init();
 
-    muon::@wrap_panic(scheduler::init());
+    muon::@wrap_panic(scheduler::init(ctx.stack));
 
 	$if $defined(test::run_all):
 		scheduler::start();

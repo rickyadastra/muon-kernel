@@ -24,12 +24,16 @@ fn GateDescriptor construct_descriptor(uint irq, InterruptVoidFn handler, char i
     };
 }
 
-fn bool is_kernel_handled(KnownInterrupt val) @local @inline {
-    foreach (KnownInterrupt e : interrupts::KERNEL_HANDLED_INTS) {
-        if (e == val) return true;
-    }
-    return false;
-} 
+macro char get_ist(KnownInterrupt intr) @local {
+	switch (intr) {
+		case KnownInterrupt.DOUBLE_FAULT: return 1; 			// IST1 for #DF
+		case KnownInterrupt.PAGE_FAULT: return 2; 				// IST2 for #PF
+		case KnownInterrupt.NONMASKABLE_INTERRUPT: return 3; 	// IST3 for NMI
+		case KnownInterrupt.MACHINE_CHECK: return 4; 			// IST4 for #MC
+		case KnownInterrupt.DEBUG: return 5; 					// IST5 for #DB
+		default: return 0;
+	}
+}
 
 fn void idt_load(IDTRegister* reg) {
     asm("lidt (%rdi)");
@@ -37,8 +41,7 @@ fn void idt_load(IDTRegister* reg) {
 
 fn void setup() {
     for (uint i = 0; i < IDT_ENTRIES; i++) {
-        char ist = (i < interrupts::EXCEPTIONS && is_kernel_handled(KnownInterrupt::from_ordinal(i))) ? 1 : 0;
-        
+        char ist = i <= interrupts::EXCEPTIONS ? get_ist(KnownInterrupt::from_ordinal(i)) : 0;
         idt[i] = construct_descriptor(i, interrupts::irqs[i], ist: ist, type: GateType.INTERRUPT);
     }
 }

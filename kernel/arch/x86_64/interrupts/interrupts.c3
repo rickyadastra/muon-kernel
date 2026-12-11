@@ -42,10 +42,6 @@ enum KnownInterrupt : uint (char num, String mnmem, InterruptType type, bool has
 
 const uint EXCEPTIONS = KnownInterrupt.CONTROL_PROTECTION_EXC.ordinal+1;
 
-const KnownInterrupt[*] KERNEL_HANDLED_INTS = { 
-    DOUBLE_FAULT
-};
-
 fn void set_interrupt_handler(KnownInterrupt inter, InterruptHandlerFn handler = null) {    
     handlers[inter.num] = handler;
     

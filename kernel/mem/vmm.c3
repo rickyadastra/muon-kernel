@@ -39,6 +39,9 @@ fn void? map_pmap() @local {
     map((uptr)&(pmm::pmap[0]), paging::@path_addr(KnownPagingPath.PMM_BITMAP.path), pmm::pmap.len * BitmapRow::size)!;
 }
 
+<*
+	@require paddr < pmm::physTotal : "tried to map an address outside physical memory!"
+*>
 fn void? map(uptr paddr, uptr vaddr, usz len = paging::PageSize.NORMAL.size, PageTable table = kernelAddrSpace.pageTable) {
     for (usz i = 0; i < @pages(len); i++) {
         uptr memPaddr = @align_addr(paddr) + (paging::PageSize.NORMAL.size * i);
@@ -48,11 +51,11 @@ fn void? map(uptr paddr, uptr vaddr, usz len = paging::PageSize.NORMAL.size, Pag
     }
 }
 
-fn void? unmap(uptr vaddr, usz len = paging::PageSize.NORMAL.size, PageTable table = kernelAddrSpace.pageTable) {
+fn void? unmap(uptr vaddr, usz len = paging::PageSize.NORMAL.size, PageTable table = kernelAddrSpace.pageTable, uptr* paddr = null) {
     usz unmappedBytes = 0;
 
     while (unmappedBytes < len) {
-        unmappedBytes += paging::unmap(table, vaddr)!;
+        unmappedBytes += paging::unmap(table, vaddr + unmappedBytes, paddr)!;
     }
 }
 

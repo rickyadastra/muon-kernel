@@ -1,12 +1,13 @@
 module process::scheduler;
 
 import arch;
+import mem::vmm;
 import dev::timing;
 import std::collections;
 import std::atomic;
 import muon, muon::sync @public;
 import process::task @public;
-import process::worker;
+import process;
 import std::lock;
 
 usz interruptDisableCounter @local = 0;
@@ -41,7 +42,7 @@ macro schedule_next_preempt_event() => timing::schedule_nano(PREEMPT_INTERVAL_NA
 <*
     Setup queues, create bootstrap/idle task and workers
 *>
-fn void? init() {
+fn void? init(StackBootContext initStack) {
     lock_scheduler();
     defer unlock_scheduler();
 
@@ -50,8 +51,12 @@ fn void? init() {
     terminatedQueue = linkedlist::init{Task*}(mem::get_allocator());
     cleanupQueue = linkedlist::init{Task*}(mem::get_allocator());
 
+	log::debug("Reserving %d pages for init task stack", vmm::@pages(initStack.size));
+	stack::init(vmm::@pages(initStack.size))!;
+
     // setup bootstrap task
     Task* task = task::create()!;
+	task.kernelStack.base = (uptr)initStack.base;
     idleTask = task;
 
     // setup terminated_tasks_cleanup

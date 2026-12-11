@@ -3,6 +3,7 @@ module arch::mem;
 import muon, muon::log;
 import arch::cpu;
 import arch::interrupts @public;
+import process::stack;
 
 bitstruct PageFaultErrorCode : uint {
     bool present : 0;
@@ -22,10 +23,13 @@ fn InterruptStack* pagefault_handler(InterruptStack* stack, KnownInterrupt intr)
     String presence = errorCode.present ? "present" : "non-present";
     String privilege = errorCode.user ? "user" : "kernel";
 
-	muon::@panic_with_extra("fatal page fault") {
+	uptr cr2 = cpu::read_cr2();
+	String message = stack::guard_page_hit(cr2) ? "kernel stack overflow" : "fatal page fault";
+
+	muon::@panic_with_extra(message) {
     	interrupts::@print_context(stack, intr);
     	
-		log::print("\nPage fault @ %x, tried to %s a %s page in %s mode", cpu::read_cr2(), action, presence, privilege);
+		log::print("\nPage fault @ %x, tried to %s a %s page in %s mode", cr2, action, presence, privilege);
 
 		log::printp("\nBacktrace:\n");
 		debug::print_backtrace_from(stack.rip, stack.rsp);
