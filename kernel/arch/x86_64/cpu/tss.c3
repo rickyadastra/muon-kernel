@@ -9,6 +9,9 @@ alias IntStack = char[IST_SIZE*0x1000];
 
 IntStack ist1 @local @align(16); // #DF
 IntStack ist2 @local @align(16); // #PF
+IntStack ist3 @local @align(16); // NMI
+IntStack ist4 @local @align(16); // #MC
+IntStack ist5 @local @align(16); // #DB
 
 <*
 	@require (uptr)&#stack & 0xful == 0
@@ -28,6 +31,9 @@ fn void setup(TSSDescriptor* tssd, uptr kernelStack) {
     tss.rsp0 = kernelStack;
     tss.ist1 = @get_stack_top(ist1);
     tss.ist2 = @get_stack_top(ist2);
+    tss.ist3 = @get_stack_top(ist3);
+    tss.ist4 = @get_stack_top(ist4);
+    tss.ist5 = @get_stack_top(ist5);
     
     *tssd = construct_descriptor(
         (uptr)&tss, TaskStateSegment::size - 1,

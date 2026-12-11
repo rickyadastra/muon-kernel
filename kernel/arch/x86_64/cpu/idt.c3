@@ -26,8 +26,11 @@ fn GateDescriptor construct_descriptor(uint irq, InterruptVoidFn handler, char i
 
 macro char get_ist(KnownInterrupt intr) @local {
 	switch (intr) {
-		case KnownInterrupt.DOUBLE_FAULT: return 1; 	// IST1 for #DF
-		case KnownInterrupt.PAGE_FAULT: return 2; 		// IST2 for #PF
+		case KnownInterrupt.DOUBLE_FAULT: return 1; 			// IST1 for #DF
+		case KnownInterrupt.PAGE_FAULT: return 2; 				// IST2 for #PF
+		case KnownInterrupt.NONMASKABLE_INTERRUPT: return 3; 	// IST3 for NMI
+		case KnownInterrupt.MACHINE_CHECK: return 4; 			// IST4 for #MC
+		case KnownInterrupt.DEBUG: return 5; 					// IST5 for #DB
 		default: return 0;
 	}
 }
