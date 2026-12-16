@@ -26,8 +26,7 @@ The full milestone breakdown is available [here](MILESTONES.md).
 - [x] 🐎 **Milestone 0.4** – Kernel mode scheduler (cooperative round-robin)
 - [x] 🪨 **Milestone 0.5** – Consolidation
 - [ ] 👥 **Milestone 0.6** – Userspace & System Calls
-   - [ ] Kernel stack guard pages in a dedicated kernel-half region
-   - [ ] GDT user segments reordered for `sysret`, per-task TSS `rsp0`
+   - [x] Kernel stack guard pages in a dedicated kernel-half region
    - [ ] Per-process page tables with lazily grown user stacks
    - [ ] Ring 3 entry via `iretq`
    - [ ] System call dispatcher via `syscall`/`sysret` (STAR/LSTAR/SFMASK)
