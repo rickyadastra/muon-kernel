@@ -1,9 +1,16 @@
 module muon::mem::vmm;
 
 import arch::mem::paging;
+import muon::authority::object;
+import mem;
 
 const usz PHYSMAP_MAX = 64;
 
 struct AddressSpace {
     inline AddressSpaceImpl _addrSpaceImpl;
 }
+
+// struct VMObject (KernelObject) {
+// 	PhysAddr[] addrs;
+// 	usz frames;
+// }

@@ -91,3 +91,17 @@ fn void? init(usz totalMemoryBytes) {
 fn void activate(AddressSpace* space) {
     paging::set_table(space.pageTable);
 }
+
+fn AddressSpace? create_user_space() {
+	// paging::create_table() returns a physical address, which must be 
+	// converted to a physmap address and then back to a PageTable view
+	PageTable table = paging::create_table()!;
+	PageTable ptable = paging::@as_table(@phys((uptr)table.ptr));
+	PageTable ktable = paging::@as_table(@phys((uptr)kernelAddrSpace.pageTable.ptr));
+
+	// copy higher half global kernel pages
+	sz half = paging::TABLE_ENTRIES / 2;
+	ptable[half..] = ktable[half..];
+
+	return (AddressSpace) { .pageTable = table };
+}

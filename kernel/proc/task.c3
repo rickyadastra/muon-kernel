@@ -6,6 +6,7 @@ import muon;
 import muon::proc @public;
 import muon::dev::timing;
 import std::lock;
+import mem;
 
 fn usz Task.get_ref_count(&self) @dynamic => self.refcount.load();
 fn void Task.track_ref(&self) @dynamic => self.refcount.increment();
@@ -36,6 +37,9 @@ fn Task*? create(EntryPointFn entryPoint = null, usz stackSize = stack::DEFAULT_
     task.state = state;
     task.handles.init(object::MAX_TABLE_SIZE)!;
 	task.timeOfArrival = timing::get_ticks();
+
+	// create task space
+	task.space = (TaskSpace)vmm::create_user_space()!;
 
     // create self handle
     Handle? selfHandle = create_handle(task, task, DEFAULT_SELF); 

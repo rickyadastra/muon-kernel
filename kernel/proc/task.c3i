@@ -25,7 +25,7 @@ struct Task (KernelObject) {
 
     TaskState state;
     TaskContext context;
-    // TaskSpace* space;  TODO: implement user-mode and distinct spaces (#16)
+    TaskSpace space;
     Stack kernelStack;
 
     int exitStatus;
@@ -49,17 +49,11 @@ bitstruct TaskObjectRights : ObjectRights {
     bool canResume : 3;
 }
 
-const TaskObjectRights DEFAULT_SELF = {
-    .canTerminate = true,
-    .canCreate = true,
-    .canSuspend = true,
-    .canResume = true,
-};
-
-const TaskObjectRights CAN_TERMINATE_RIGHTS = {.canTerminate = true};
-const TaskObjectRights CAN_CREATE_RIGHTS = {.canCreate = true};
-const TaskObjectRights CAN_SUSPEND_RIGHTS = {.canSuspend = true};
-const TaskObjectRights CAN_RESUME_RIGHTS = {.canResume = true};
+const TaskObjectRights DEFAULT_SELF = { .canTerminate, .canCreate, .canSuspend, .canResume };
+const TaskObjectRights CAN_TERMINATE_RIGHTS = { .canTerminate };
+const TaskObjectRights CAN_CREATE_RIGHTS = { .canCreate };
+const TaskObjectRights CAN_SUSPEND_RIGHTS = { .canSuspend };
+const TaskObjectRights CAN_RESUME_RIGHTS = { .canResume };
 
 struct SpawnInfo {
     Handle taskHandle;

@@ -147,7 +147,8 @@ fn void? map_impl_with_recurse(PagingPath path, uptr paddr, PageSize hugePage = 
 }
 
 fn void? map_impl_direct(PagingPath path, PageTable table, uptr paddr, PageSize hugePage = NORMAL, PageProperties props = DEFAULT) @local {
-    PageTable pdpt = ensure_table(table, path.pml4e)!;
+    table = @as_table(vmm::initialized ? vmm::@phys((uptr)table.ptr) : (uptr)table.ptr);
+	PageTable pdpt = ensure_table(table, path.pml4e)!;
 
     if (hugePage == HUGE_1G) {
         pdpt.set(path.pdpte, construct_entry(
@@ -243,6 +244,7 @@ fn usz? unmap_impl_direct(PagingPath path, PageTable table, PhysAddr* physFrame)
     uptr physFrameAddr = 0;
     usz bytes = 0;
     
+    table = @as_table(vmm::initialized ? vmm::@phys((uptr)table.ptr) : (uptr)table.ptr);
     PageTable pdpt = check_table(table, path.pml4e)!;
     TableEntry pdpte = pdpt.get(path.pdpte);
     @assert_entry(pdpte)!;
