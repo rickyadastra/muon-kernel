@@ -3,6 +3,8 @@ module muon::proc::task;
 import muon;
 import arch;
 
+macro void Task.load_kernel_stack(&self) => tss::set_rsp0(self.kernelStack.top);
+
 fn void TaskContext.init(&self, EntryPointFn entryPoint, uptr stackBase, uptr stackTop, SpawnInfo* spawnInfo = null) @dynamic {
     // set exit return address
     *(uptr*)(stackTop-8) = (uptr)&proc::task::exit_trampoline;

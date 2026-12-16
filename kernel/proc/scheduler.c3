@@ -123,6 +123,7 @@ fn void schedule_rr(CpuContext** ctx) {
     currentTask.context.save_from(*ctx);
     Task* nextTask = pick_next_ready_task();
     nextTask.context.load_to(ctx);
+    nextTask.load_kernel_stack();
 }
 
 <*

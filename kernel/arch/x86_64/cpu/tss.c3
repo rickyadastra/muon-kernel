@@ -52,3 +52,7 @@ fn void tss_load() {
     }
     asm("ltr %ax");
 }
+
+fn void set_rsp0(uptr stack) @inline {
+	tss.rsp0 = stack;
+}
