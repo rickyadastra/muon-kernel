@@ -1,6 +1,6 @@
-module dev::acpi;
+module muon::dev::acpi;
 
-import mem::vmm;
+import muon::mem::vmm;
 
 bool initComplete @local = false;
 XSDTable* xsdt @local = null;

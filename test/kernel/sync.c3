@@ -1,8 +1,8 @@
 module muon::test @test;
 
 import muon::sync::semaphore;
-import process::task;
-import process;
+import muon::proc::task;
+import muon::proc;
 
 fn void semaphore_value_and_signal() {
     Semaphore sem;

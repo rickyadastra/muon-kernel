@@ -1,7 +1,7 @@
-module process::task;
+module muon::proc::task;
 
 import arch;
-import mem;
+import muon::mem;
 
 typedef CpuContext = inline interrupts::InterruptStack;
 typedef FpuContext = inline char[sse::FPU_CONTEXT_SIZE];

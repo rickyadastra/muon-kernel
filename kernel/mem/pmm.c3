@@ -1,4 +1,4 @@
-module mem::pmm;
+module muon::mem::pmm;
 
 import muon::log;
 import muon::sync;

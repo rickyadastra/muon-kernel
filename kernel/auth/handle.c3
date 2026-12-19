@@ -1,6 +1,6 @@
-module muon::authority::handle;
+module muon::auth::handle;
 
-import muon::authority::object;
+import muon::auth::object;
 
 faultdef INVALID, GEN_MISMATCH, SALT_MISMATCH, TYPE_MISMATCH, NO_PERMISSION;
 

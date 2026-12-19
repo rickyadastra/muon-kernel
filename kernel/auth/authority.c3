@@ -1,4 +1,4 @@
-module muon::authority;
+module muon::auth;
 
 import muon;
 

@@ -1,12 +1,12 @@
 <*
     TODO: this is a temporary file to allow testing of APIs without a proper userspace
 *>
-module process;
+module muon::proc;
 
-import process::task @public;
-import process::scheduler @public;
-import dev::timing;
-import muon::authority;
+import muon::proc::task @public;
+import muon::proc::scheduler @public;
+import muon::dev::timing;
+import muon::auth;
 import std::core;
 import muon;
 
@@ -124,7 +124,7 @@ fn void? sleep_ms(usz ms) => task::sleep_ms(ms);
 
 macro void? remove_handle_from(ObjectTable table, Handle handle) @local {
     if (table.get(handle).object.type == Task) {
-        authority::revoke(table, handle)!;
+        auth::revoke(table, handle)!;
     } else {
         return handle::TYPE_MISMATCH~;
     }
@@ -171,7 +171,7 @@ fn void? set_aux_handle(Handle destTaskHandle, usz id, Handle newHandle) {
     KernelObject newObj = table.get(newHandle).object;
 
     if (table.get(destTaskHandle).object.type == Task) {
-        Handle handle = authority::delegate(table, newHandle, task.handles, {})!;
+        Handle handle = auth::delegate(table, newHandle, task.handles, {})!;
         newObj.track_ref();
         task.spawnInfo.auxHandles[id] = handle;
         

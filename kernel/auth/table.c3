@@ -1,8 +1,8 @@
-module muon::authority::table;
+module muon::auth::table;
 
 import arch::mem;
 import std::collections;
-import muon::authority;
+import muon::auth;
 import arch::random;
 import muon;
 import std::core;

@@ -1,6 +1,6 @@
 module arch::mem;
 
-import mem @public;
+import muon::mem @public;
 import muon::boot;
 import muon::log;
 

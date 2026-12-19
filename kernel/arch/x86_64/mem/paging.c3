@@ -1,8 +1,8 @@
 module arch::mem::paging;
 
 import arch::cpu;
-import mem::pmm @public;
-import mem::vmm @public;
+import muon::mem::pmm @public;
+import muon::mem::vmm @public;
 import muon::log;
 
 ulong addressMask @private = ENTRY_ADDRESS_MASK;

@@ -1,8 +1,8 @@
 module arch;
 
 import muon;
-import mem;
-import dev;
+import muon::mem;
+import muon::dev;
 
 fn void init(BootContext* ctx) {
     arch::cpu::disable_interrupts();

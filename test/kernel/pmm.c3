@@ -1,6 +1,6 @@
 module muon::test @test;
 
-import mem::pmm;
+import muon::mem::pmm;
 
 fn void pmm_single_frame_lifecycle() {
     pmm::PhysAddr? maybeAddr = pmm::alloc(1);

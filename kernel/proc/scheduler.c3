@@ -1,12 +1,12 @@
-module process::scheduler;
+module muon::proc::scheduler;
 
 import arch;
-import dev::timing;
+import muon::dev::timing;
 import std::collections;
 import std::atomic;
 import muon, muon::sync @public;
-import process::task @public;
-import process::worker;
+import muon::proc::task @public;
+import muon::proc::worker;
 import std::lock;
 
 usz interruptDisableCounter @local = 0;

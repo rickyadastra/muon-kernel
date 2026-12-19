@@ -2,9 +2,9 @@ module muon::sync::semaphore;
 
 import std::atomic;
 import std::collections;
-import process;
-import process::scheduler @public;
-import muon::authority, muon::sync;
+import muon::proc;
+import muon::proc::scheduler @public;
+import muon::auth, muon::sync;
 import arch::mem;
 import std::core;
 

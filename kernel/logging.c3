@@ -1,7 +1,7 @@
 module muon::log;
 
 import muon, muon::debug, muon::sync;
-import dev::serial, dev::timing;
+import muon::dev::serial, muon::dev::timing;
 import klib::formatting;
 
 enum LogLevel : int (String label, String ansiColor) {

@@ -1,10 +1,10 @@
-module dev::timing::apic_timer;
+module muon::dev::timing::apic_timer;
 
 import muon::log;
 import arch::cpu;
 import arch::interrupts;
 import arch::mem;
-import dev::timing::tsc @public, dev::interrupts::apic @public, dev::timing::hpet @public;
+import muon::dev::timing::tsc @public, muon::dev::interrupts::apic @public, muon::dev::timing::hpet @public;
 
 import std::math, std::collections::linkedlist;
 

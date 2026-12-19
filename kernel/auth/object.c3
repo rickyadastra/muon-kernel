@@ -1,4 +1,4 @@
-module muon::authority::object;
+module muon::auth::object;
 
 import arch::mem;
 import std::collections;

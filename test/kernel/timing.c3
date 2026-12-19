@@ -1,7 +1,7 @@
 module muon::test @test;
 
-import dev::timing;
-import dev::timing::hpet;
+import muon::dev::timing;
+import muon::dev::timing::hpet;
 
 fn void timing_ticks_and_uptime() {
     ulong t1 = timing::get_ticks();

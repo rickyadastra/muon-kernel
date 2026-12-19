@@ -1,10 +1,10 @@
-module process::task;
+module muon::proc::task;
 
 import std::core;
 import arch;
 import muon;
-import process @public;
-import dev::timing;
+import muon::proc @public;
+import muon::dev::timing;
 import std::lock;
 
 fn usz Task.get_ref_count(&self) @dynamic => self.refcount.load();
@@ -85,7 +85,7 @@ fn void? destroy(Task* task) @private {
 *>
 fn void exit_trampoline() @naked @private {
     asm { movl $edi, $eax; }; // move return value to first param
-    ((VoidFn)&process::exit)();
+    ((VoidFn)&proc::exit)();
 }
 
 <*
@@ -209,7 +209,7 @@ fn void? sleep_ms(usz ms) {
 
             // resume task if is suspended
             if (resumeCtx.actor.state == TaskState.SUSPENDED) {
-                if (catch exx = process::resume_after_sleep(*resumeCtx)) {
+                if (catch exx = proc::resume_after_sleep(*resumeCtx)) {
                     log::error("error after sleep: %s", exx.description);
                 }
             }

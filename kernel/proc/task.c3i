@@ -1,8 +1,8 @@
-module process::task;
+module muon::proc::task;
 
 import arch::mem;
-import dev::timing;
-import muon::authority;
+import muon::dev::timing;
+import muon::auth;
 
 faultdef INIT_STACK_FAIL, INIT_STACK_TOO_SMALL, INIT_SPAWN_INFO_FAIL, INIT_SELF_HANDLE_FAIL,
     INIT_SPAWN_HANDLES_FAIL;

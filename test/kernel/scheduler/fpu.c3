@@ -1,20 +1,20 @@
 module muon::test;
 
 import muon;
-import process;
+import muon::proc;
 
 // TODO: re-enable after 0.6
 // fn void scheduler_fpu() @test {
-//     process::spawn(&test::task_fpu_basic_arithmetic)!!;
-//     process::spawn(&test::task_fpu_accumulator)!!;
-//     process::spawn(&test::task_fpu_interleaved)!!;
-//     process::spawn(&test::task_fpu_double_precision)!!;
-//     process::spawn(&test::task_fpu_register_persistence)!!;
-//     process::spawn(&test::task_fpu_advanced_math)!!;
-//     process::spawn(&test::task_fpu_stress)!!;
-//     process::spawn(&test::task_fpu_division_chain)!!;
-//     process::spawn(&test::task_fpu_interleave_test_a)!!;
-//     process::spawn(&test::task_fpu_interleave_test_b)!!;
+//     proc::spawn(&test::task_fpu_basic_arithmetic)!!;
+//     proc::spawn(&test::task_fpu_accumulator)!!;
+//     proc::spawn(&test::task_fpu_interleaved)!!;
+//     proc::spawn(&test::task_fpu_double_precision)!!;
+//     proc::spawn(&test::task_fpu_register_persistence)!!;
+//     proc::spawn(&test::task_fpu_advanced_math)!!;
+//     proc::spawn(&test::task_fpu_stress)!!;
+//     proc::spawn(&test::task_fpu_division_chain)!!;
+//     proc::spawn(&test::task_fpu_interleave_test_a)!!;
+//     proc::spawn(&test::task_fpu_interleave_test_b)!!;
 // }
 
 // Task 1: Basic arithmetic operations test with verification
@@ -24,13 +24,13 @@ fn void task_fpu_basic_arithmetic() {
     float a = 10.5f;
     float b = 3f;
     
-    process::yield();
+    proc::yield();
     
     float sum = a + b;
     float mul = a * b;
     float div = a / b;
     
-    process::yield();
+    proc::yield();
 
     test::@expect(sum > 13.49f && sum < 13.51f);
     test::@expect(mul > 31.49f && mul < 31.51f);
@@ -48,7 +48,7 @@ fn void task_fpu_accumulator() {
         accumulator += increment;
         
         if (i % 10 == 0) {
-            process::yield();
+            proc::yield();
         }
     }
     
@@ -62,16 +62,16 @@ fn void task_fpu_interleaved() {
     float x = 5.5f;
     float y = 2.0f;
     
-    process::yield();
+    proc::yield();
     
     float step1 = x * y;  // 11.0
-    process::yield();
+    proc::yield();
     
     float step2 = step1 + 4.5f;  // 15.5
-    process::yield();
+    proc::yield();
     
     float step3 = step2 / 5.0f;  // 3.1
-    process::yield();
+    proc::yield();
     
     float result = step3 - 0.1f;  // 3.0
     
@@ -85,13 +85,13 @@ fn void task_fpu_double_precision() {
     double a = 123.456789;
     double b = 987.654321;
     
-    process::yield();
+    proc::yield();
     
     double sum = a + b;  // 1111.11111
-    process::yield();
+    proc::yield();
     
     double product = a * b;  // 121932.631112635269
-    process::yield();
+    proc::yield();
     
     double quotient = b / a;  // ~8.0
     
@@ -109,16 +109,16 @@ fn void task_fpu_register_persistence() {
     float reg2 = 3.3f;
     float reg3 = 4.4f;
     
-    process::yield();
+    proc::yield();
     
     float checkpoint1 = reg0 + reg1 + reg2 + reg3;  // 10.8
     
-    process::yield();
-    process::yield();
+    proc::yield();
+    proc::yield();
     
     float checkpoint2 = reg0 + reg1 + reg2 + reg3;
     
-    process::yield();
+    proc::yield();
     
     float result = (reg0 * reg1) + (reg2 * reg3);  // 2.2 + 14.52 = 16.72
     
@@ -134,18 +134,18 @@ fn void task_fpu_advanced_math() {
     float base = 16.0f;
     float exponent = 0.5f;
     
-    process::yield();
+    proc::yield();
     
     float sqrt_result = base;
     for (int i = 0; i < 5; i++) {
         sqrt_result = (sqrt_result + base / sqrt_result) / 2.0f;
-        process::yield();
+        proc::yield();
     }
     
     // sqrt(16) = 4.0
     test::@expect(sqrt_result > 3.99f && sqrt_result < 4.01f);
     
-    process::yield();
+    proc::yield();
     
     float square = sqrt_result * sqrt_result;  // 16.0
     test::@expect(square > 15.99f && square < 16.01f);
@@ -163,7 +163,7 @@ fn void task_fpu_stress() {
         running_total += temp;
         
         if (iteration % 5 == 0) {
-            process::yield();
+            proc::yield();
         }
     }
     
@@ -177,11 +177,11 @@ fn void task_fpu_division_chain() {
     float value = 1000.0f;
     float divisor = 2.0f;
     
-    process::yield();
+    proc::yield();
     
     for (int i = 0; i < 5; i++) {
         value = value / divisor;
-        process::yield();
+        proc::yield();
     }
     
     test::@expect(value > 31.24f && value < 31.26f);  
@@ -191,12 +191,12 @@ fn void task_fpu_interleave_test_a() {
     float value = 100.0f;
     
     log::printn("[Task A] Step 1: value = %f", value);
-    process::yield();
+    proc::yield();
     
     log::printn("[Task A] Step 2: value = %f (expected 100.0)", value);
     
     value = value * 2.0f;
-    process::yield();
+    proc::yield();
     
     log::printn("[Task A] Step 3: value = %f (expected 200.0)", value);
     
@@ -207,11 +207,11 @@ fn void task_fpu_interleave_test_b() {
     float value = 777.0f;
     
     log::printn("[Task B] Step 1: value = %f", value);
-    process::yield();
+    proc::yield();
     
     value = value / 7.0f;  // 111.0
     log::printn("[Task B] Step 2: value = %f", value);
-    process::yield();
+    proc::yield();
     
     log::printn("[Task B] Step 3: value = %f (expected 111.0)", value);
 	test::@expect(value > 110.99f && value < 111.01f);

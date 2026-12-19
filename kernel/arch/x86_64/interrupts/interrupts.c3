@@ -1,8 +1,8 @@
 module arch::interrupts;
 
-import dev;
-import dev::timing @public;
-import dev::interrupts::apic @public;
+import muon::dev;
+import muon::dev::timing @public;
+import muon::dev::interrupts::apic @public;
 import muon::log;
 import arch::mem;
 import arch::cpu;

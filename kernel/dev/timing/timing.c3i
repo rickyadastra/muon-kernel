@@ -1,4 +1,4 @@
-module dev::timing;
+module muon::dev::timing;
 
 faultdef WALLCLOCK_NOT_SET, NO_SUPPORTED_TIMER, NO_SUPPORTED_TIMESOURCE;
 

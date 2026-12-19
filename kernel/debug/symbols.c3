@@ -3,7 +3,7 @@ module muon::debug;
 import std::core::string;
 
 import muon::log, muon::boot;
-import mem;
+import muon::mem;
 
 faultdef SYMBOLS_UNAVAILABLE, SYMBOL_NOT_FOUND;
 

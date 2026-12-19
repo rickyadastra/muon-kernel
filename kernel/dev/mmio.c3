@@ -1,4 +1,4 @@
-module dev::mmio;
+module muon::dev::mmio;
 
 alias MemIO = uptr;
 

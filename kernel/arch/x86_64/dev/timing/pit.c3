@@ -1,6 +1,6 @@
-module dev::timing::pit;
+module muon::dev::timing::pit;
 
-import dev::port;
+import muon::dev::port;
 
 const char PIT_PORT = 0x40;
 const char LOHI_SWSTROBE = 0x38;    // read high/low bytes, set software strobe interrupt mode

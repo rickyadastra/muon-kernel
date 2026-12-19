@@ -1,8 +1,8 @@
-module process::worker;
+module muon::proc::worker;
 
-import process @public;
+import muon::proc @public;
 import muon, muon::sync;
-import dev::timing;
+import muon::dev::timing;
 import arch::mem, arch::interrupts::guard;
 
 macro Task*? pop_task_to_cleanup() @local {

@@ -1,4 +1,4 @@
-module dev::acpi;
+module muon::dev::acpi;
 
 faultdef UNSUPPORTED_VERSION, CHECKSUM_FAIL, NOT_READY, NOT_FOUND;
 

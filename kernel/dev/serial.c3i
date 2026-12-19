@@ -1,6 +1,6 @@
-module dev::serial;
+module muon::dev::serial;
 
-import dev::port;
+import muon::dev::port;
 import std::io::ringbuffer;
 import muon::sync;
 

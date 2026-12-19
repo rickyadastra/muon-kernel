@@ -1,9 +1,9 @@
-module process::monitor;
+module muon::proc::monitor;
 
-import muon::authority;
+import muon::auth;
 import arch::mem;
-import process::scheduler @public;
-import process::task;
+import muon::proc::scheduler @public;
+import muon::proc::task;
 import std::core;
 import std::collections;
 import std::math;

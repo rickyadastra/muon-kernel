@@ -1,4 +1,4 @@
-module dev::serial;
+module muon::dev::serial;
 
 import std::io::stream;
 import arch::interrupts;

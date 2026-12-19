@@ -1,7 +1,7 @@
-module dev::timing::tsc;
+module muon::dev::timing::tsc;
 
 import arch::cpu, arch::mem;
-import dev::timing @public, dev::timing::hpet @public;
+import muon::dev::timing @public, muon::dev::timing::hpet @public;
 import muon::log;
 
 struct TscTimeSource (TimeSource) {
