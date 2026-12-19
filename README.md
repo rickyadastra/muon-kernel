@@ -130,8 +130,8 @@ c3c build muon-x64 -D LOG_DEBUG -D ANSI_COLORS_NO # build with same options as a
 | `kernel/` | Architecture-agnostic kernel sources |
 | `kernel/arch/` | Architecture-dependent kernel sources |
 | `libs/std/` | Freestanding subset mirroring C3's `std` hierarchy (`_nolibc`, `core`, `collections`, `io`, `math`, `time`) |
-| `libs/klib/` | Reusable freestanding libraries outside C3's official `std` (atomics/spinlocks, buddy allocator, formatting, LEB128) |
-| `test/` | Kernel and library integration tests (`test/kernel/`, `test/std/`, `test/klib/`) |
+| `libs/mx/` | Reusable freestanding libraries outside C3's official `std` (atomics/spinlocks, buddy allocator, formatting, LEB128) |
+| `test/` | Kernel and library integration tests (`test/kernel/`, `test/std/`, `test/mx/`) |
 | `scripts/` | Build and linker scripts |
 | `.build/` | Build-time folder containing binaries and FAT image |
 

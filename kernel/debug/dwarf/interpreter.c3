@@ -1,6 +1,6 @@
 module muon::debug::dwarf;
 
-import muon::log, klib::encoding::leb128;
+import muon::log, mx::encoding::leb128;
 
 faultdef UNKNOWN_INSTRUCTION, UNKNOWN_CFA_REG;
 

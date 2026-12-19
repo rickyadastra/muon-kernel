@@ -1,4 +1,4 @@
-module klib::encoding::leb128;
+module mx::encoding::leb128;
 
 fn ulong read_uleb128(char** ptr) {
     ulong result;

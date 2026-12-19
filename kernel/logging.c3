@@ -2,7 +2,7 @@ module muon::log;
 
 import muon, muon::debug, muon::sync;
 import muon::dev::serial, muon::dev::timing;
-import klib::formatting;
+import mx::formatting;
 
 enum LogLevel : int (String label, String ansiColor) {
 	TRACE { "TRACE", "\e[36m" },

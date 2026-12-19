@@ -1,8 +1,8 @@
 module muon::test @test;
 
 import std::math;
-import klib::encoding::leb128;
-import klib::formatting;
+import mx::encoding::leb128;
+import mx::formatting;
 
 fn void math_min_max() {
     test::@expect(math::min(10, 20) == 10);

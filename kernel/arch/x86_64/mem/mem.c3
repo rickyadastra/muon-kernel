@@ -5,7 +5,7 @@ import muon::boot;
 import muon::log;
 
 import std::core::allocators;
-import klib::allocators::buddy;
+import mx::allocators::buddy;
 import muon::sync;
 
 const uptr LEGACY_BIOS_BASE = 0x0;

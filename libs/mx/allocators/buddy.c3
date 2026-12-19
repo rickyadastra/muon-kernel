@@ -1,4 +1,4 @@
-module klib::allocators::buddy;
+module mx::allocators::buddy;
 
 import std::core::allocators;
 

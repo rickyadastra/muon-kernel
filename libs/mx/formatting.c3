@@ -1,4 +1,4 @@
-module klib::formatting;
+module mx::formatting;
 
 import std::core;
 import std::math;
