@@ -2,7 +2,7 @@ module muon::test @test;
 
 import arch::cpu;
 import arch::cpu::cpuid;
-import random;
+import arch::random;
 
 fn void cpu_cpuid_features() {
     test::@expect(cpuid::supported());

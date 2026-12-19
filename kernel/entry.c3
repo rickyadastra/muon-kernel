@@ -1,5 +1,7 @@
+module muon;
+
 import arch;
-import muon, muon::boot;
+import muon::boot;
 import std::nolibc::runtime;
 import std::core::env;
 

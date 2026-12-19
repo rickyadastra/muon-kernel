@@ -1,4 +1,4 @@
-module random;
+module arch::random;
 
 import arch::cpu;
 

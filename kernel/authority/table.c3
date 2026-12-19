@@ -3,7 +3,7 @@ module muon::authority::table;
 import arch::mem;
 import std::collections;
 import muon::authority;
-import random;
+import arch::random;
 import muon;
 import std::core;
 
