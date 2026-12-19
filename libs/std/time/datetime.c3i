@@ -1,4 +1,4 @@
-module datetime;
+module std::time::datetime;
 
 faultdef INVALID_YEAR;
 

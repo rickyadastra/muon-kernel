@@ -1,6 +1,6 @@
-module string::formatting;
+module klib::formatting;
 
-import lang;
+import std::core;
 import std::math;
 
 const usz INTERNAL_BUFFER_SIZE = 1024;

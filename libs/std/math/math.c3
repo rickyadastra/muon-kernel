@@ -1,6 +1,6 @@
 module std::math;
 
-import lang;
+import std::core;
 
 const DOUBLE_MANT_DIG = 53;
 const DOUBLE_MAX_EXP = 1024;

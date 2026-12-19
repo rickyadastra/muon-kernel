@@ -1,8 +1,8 @@
 module muon::test @test;
 
 import std::math;
-import muon::debug::dwarf;
-import string::formatting;
+import klib::encoding::leb128;
+import klib::formatting;
 
 fn void math_min_max() {
     test::@expect(math::min(10, 20) == 10);
@@ -21,33 +21,33 @@ fn void math_float_checks() {
 fn void dwarf_uleb128() {
     char[4] bytes1 = {0x00, 0, 0, 0};
     char* p1 = &bytes1[0];
-    test::@expect(dwarf::read_uleb128(&p1) == 0);
+    test::@expect(leb128::read_uleb128(&p1) == 0);
 
     char[4] bytes2 = {0x7F, 0, 0, 0};
     char* p2 = &bytes2[0];
-    test::@expect(dwarf::read_uleb128(&p2) == 127);
+    test::@expect(leb128::read_uleb128(&p2) == 127);
 
     char[4] bytes3 = {(char)0x80, 0x01, 0, 0};
     char* p3 = &bytes3[0];
-    test::@expect(dwarf::read_uleb128(&p3) == 128);
+    test::@expect(leb128::read_uleb128(&p3) == 128);
 
     char[4] bytes4 = {(char)0xE5, (char)0x8E, 0x26, 0};
     char* p4 = &bytes4[0];
-    test::@expect(dwarf::read_uleb128(&p4) == 624485);
+    test::@expect(leb128::read_uleb128(&p4) == 624485);
 }
 
 fn void dwarf_sleb128() {
     char[4] bytes1 = {0x00, 0, 0, 0};
     char* p1 = &bytes1[0];
-    test::@expect(dwarf::read_sleb128(&p1) == 0);
+    test::@expect(leb128::read_sleb128(&p1) == 0);
 
     char[4] bytes2 = {0x01, 0, 0, 0};
     char* p2 = &bytes2[0];
-    test::@expect(dwarf::read_sleb128(&p2) == 1);
+    test::@expect(leb128::read_sleb128(&p2) == 1);
 
     char[4] bytes3 = {0x7F, 0, 0, 0};
     char* p3 = &bytes3[0];
-    test::@expect(dwarf::read_sleb128(&p3) == -1);
+    test::@expect(leb128::read_sleb128(&p3) == -1);
 }
 
 fn void string_formatting() {

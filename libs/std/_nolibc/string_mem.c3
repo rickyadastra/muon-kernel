@@ -1,4 +1,4 @@
-module lang;
+module std::nolibc;
 
 alias CInt = int;
 

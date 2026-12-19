@@ -1,6 +1,6 @@
 module dev::timing::rtc;
 
-import datetime;
+import std::time::datetime;
 import dev::port;
 import muon::log;
 

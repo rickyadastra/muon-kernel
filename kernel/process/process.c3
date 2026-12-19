@@ -7,7 +7,7 @@ import process::task @public;
 import process::scheduler @public;
 import dev::timing;
 import muon::authority;
-import lang;
+import std::core;
 import muon;
 
 struct TaskAccountingLog {

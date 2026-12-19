@@ -1,10 +1,12 @@
-module lang::types;
+module std::core::types;
+
+import std::core;
 
 macro bool is_int($Type) @const => $Type.kindof == TypeKind.SIGNED_INT.ordinal || $Type.kindof == TypeKind.UNSIGNED_INT.ordinal;
 
-module lang::values;
+module std::core::values;
 
-import lang;
+import std::core;
 
 macro bool @is_int(#value) @const => types::is_int($Typeof(#value));
 

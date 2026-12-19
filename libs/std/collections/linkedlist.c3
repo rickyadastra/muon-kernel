@@ -6,7 +6,7 @@ module std::collections::linkedlist<Type>;
 
 const IS_EQUATABLE = Type::has_equals;
 
-import mem::allocator;
+import std::core::allocators;
 import std::collections::iterator;
 
 struct Node {
@@ -46,11 +46,11 @@ macro usz LinkedList.len(&self) @operator(len) {
 }
 
 macro Node* LinkedList.alloc_node(&self) {
-    return allocator::alloc(self.allocator, Node);
+    return allocators::alloc(self.allocator, Node);
 } 
 
 macro void LinkedList.free_node(&self, Node* node) {
-    allocator::free(self.allocator, (void*)node);
+    allocators::free(self.allocator, (void*)node);
 }
 
 fn void LinkedList.add(&self, Type data) {
@@ -190,7 +190,7 @@ fn Iterator{Type} LinkedList.iterator(&self) @dynamic {
 }
 
 fn MutableIterator{Type} LinkedList.mutable_iterator(&self) @dynamic {
-    LinkedListMutableIterator* it = allocator::alloc(self.allocator, LinkedListMutableIterator);
+    LinkedListMutableIterator* it = allocators::alloc(self.allocator, LinkedListMutableIterator);
     it.list = self;
     it._cur = null;
     it._next = self._head;
@@ -200,7 +200,7 @@ fn MutableIterator{Type} LinkedList.mutable_iterator(&self) @dynamic {
 }
 
 fn void LinkedListMutableIterator.destroy(&self) @dynamic {
-    allocator::free(self.allocator, (void*)self);
+    allocators::free(self.allocator, (void*)self);
 }
  
 fn bool LinkedListMutableIterator.has_next(&self) @dynamic {

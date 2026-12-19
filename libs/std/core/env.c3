@@ -1,4 +1,4 @@
-module env;
+module std::core::env;
 
 enum ArchType {
 	UNKNOWN,

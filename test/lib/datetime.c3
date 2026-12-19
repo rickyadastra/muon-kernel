@@ -1,6 +1,6 @@
 module muon::test @test;
 
-import datetime;
+import std::time::datetime;
 
 fn void datetime_leap_year_rules() {
     test::@expect(datetime::@is_leap_year(2000));

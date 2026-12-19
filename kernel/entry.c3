@@ -1,11 +1,12 @@
 import arch;
 import muon, muon::boot;
-import lang, env;
+import std::nolibc::runtime;
+import std::core::env;
 
 BootContext bootCtx @local;
 
 fn void kstart(void* bootParam) @export("kstart") {
-    lang::init_runtime();
+    runtime::init_runtime();
     log::init();
 
 	boot::@to_boot_context(bootCtx, bootParam);

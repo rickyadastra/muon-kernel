@@ -1,4 +1,4 @@
-module mem::allocator;
+module std::core::allocators;
 
 faultdef INVALID_ALLOC_SIZE, INVALID_FREE, OUT_OF_MEMORY, INIT_FAILED;
 

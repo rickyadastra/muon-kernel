@@ -1,6 +1,6 @@
 module muon::debug::dwarf;
 
-import muon::log;
+import muon::log, klib::encoding::leb128;
 
 faultdef UNKNOWN_INSTRUCTION, UNKNOWN_CFA_REG;
 
@@ -19,7 +19,7 @@ fn void? FrameState.execute(&state, char[] instrs, ulong stopAt = 0) {
 
 			case op.high == Op.OFFSET.code.high:
 				ulong reg = (ulong)op.low;
-				ulong off = read_uleb128(&cur);
+				ulong off = leb128::read_uleb128(&cur);
 				log::trace("Executed OFFSET (%x) @ %x, reg=%d, off=%d", (char)op, p, reg, off);
 				state.regOffset[reg] = (long)off * EXPECTED_DATA_ALIGN;
 				state.savedMask |= (1ul << reg);
@@ -30,14 +30,14 @@ fn void? FrameState.execute(&state, char[] instrs, ulong stopAt = 0) {
 				state.curPc += (uptr)delta * EXPECTED_CODE_ALIGN;
 
 			case op == Op.DEF_CFA.code:
-				ulong reg = read_uleb128(&cur);
-				ulong off = read_uleb128(&cur);
+				ulong reg = leb128::read_uleb128(&cur);
+				ulong off = leb128::read_uleb128(&cur);
 				log::trace("Executed DEF_CFA (%x) @ %x, reg=%d, off=%d", (char)op, p, reg, off);
 				state.cfaReg = reg;
 				state.cfaOffset = (long)off;
 
 			case op == Op.DEF_CFA_OFFSET.code:
-				ulong off = read_uleb128(&cur);
+				ulong off = leb128::read_uleb128(&cur);
 				log::trace("Executed DEF_CFA_OFFSET (%x) @ %x, off=%d", (char)op, p, off);
 				state.cfaOffset = (long)off;
 

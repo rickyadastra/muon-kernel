@@ -1,4 +1,4 @@
-module lang;
+module std::core;
 
 enum TypeKind : char {
 	VOID,

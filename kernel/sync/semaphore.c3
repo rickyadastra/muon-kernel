@@ -6,7 +6,7 @@ import process;
 import process::scheduler @public;
 import muon::authority, muon::sync;
 import arch::mem;
-import lang;
+import std::core;
 
 struct Semaphore (KernelObject) {
     usz value;

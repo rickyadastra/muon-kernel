@@ -1,4 +1,4 @@
-module lang;
+module std::nolibc::runtime;
 
 extern char[] __init_array_start;
 extern char[] __init_array_end;

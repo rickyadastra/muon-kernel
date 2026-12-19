@@ -1,6 +1,6 @@
 module process::task;
 
-import lang;
+import std::core;
 import arch;
 import muon;
 import process @public;

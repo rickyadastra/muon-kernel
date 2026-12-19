@@ -1,6 +1,6 @@
 module std::lock::spinlock;
 
-import env;
+import std::core::env;
 import std::atomic;
 
 alias Spinlock = Atomic{uint};

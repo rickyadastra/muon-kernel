@@ -5,7 +5,7 @@ import std::collections;
 import muon::authority;
 import random;
 import muon;
-import lang;
+import std::core;
 
 <*
     Init a new ObjectTable
