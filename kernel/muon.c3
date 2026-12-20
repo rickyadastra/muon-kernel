@@ -1,7 +1,7 @@
 module muon;
 
 import arch;
-import process;
+import muon::proc;
 
 fn void kmain(BootContext* ctx) {
 	debug::init(ctx.debug)!!;
@@ -23,8 +23,8 @@ fn void kmain(BootContext* ctx) {
 }
 
 fn void init() {
-    Handle handle = process::spawn((EntryPointFn)&test)!!;
-    process::detach(handle)!!;
+    Handle handle = proc::spawn((EntryPointFn)&test)!!;
+    proc::detach(handle)!!;
 
     log::info("Muon init complete");
 }
@@ -32,19 +32,19 @@ fn void init() {
 fn void test(SpawnInfo* info) {
     log::info("task 2 says hello world");
 
-    Handle child = process::create(process::@entry_void_to_int(&test2))!!;
+    Handle child = proc::create(proc::@entry_void_to_int(&test2))!!;
 
-    process::sleep_ms(2000)!!;
+    proc::sleep_ms(2000)!!;
     log::info("task 2 will start task 3 and wait for it...");
-    process::start(child)!!;
-    int st = process::wait(child)!!;
+    proc::start(child)!!;
+    int st = proc::wait(child)!!;
 
     log::info("task 2 says goodbye (task 3 terminated with code %d)", st);
 }
 
 fn void test2(SpawnInfo* info) {
     log::info("task 3 greets y'all! i'm gonna take a nap");
-    process::sleep_ms(3000)!!;
+    proc::sleep_ms(3000)!!;
 
     log::info("task 3 woke up, gm and goodbye");
 }

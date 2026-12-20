@@ -1,4 +1,4 @@
-module dev::timing;
+module muon::dev::timing;
 
 import muon::log;
 import arch::mem, arch::interrupts;

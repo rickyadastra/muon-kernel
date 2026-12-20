@@ -1,8 +1,8 @@
 module muon::log;
 
 import muon, muon::debug, muon::sync;
-import dev::serial, dev::timing;
-import string::formatting;
+import muon::dev::serial, muon::dev::timing;
+import mx::formatting;
 
 enum LogLevel : int (String label, String ansiColor) {
 	TRACE { "TRACE", "\e[36m" },

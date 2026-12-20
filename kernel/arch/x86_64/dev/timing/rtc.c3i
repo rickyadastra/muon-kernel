@@ -1,4 +1,4 @@
-module dev::timing::rtc;
+module muon::dev::timing::rtc;
 
 faultdef UPDATE_IN_PROGRESS;
 

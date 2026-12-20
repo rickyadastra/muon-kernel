@@ -1,6 +1,6 @@
-module dev::interrupts::pic;
+module muon::dev::interrupts::pic;
 
-import dev::port;
+import muon::dev::port;
 
 constset PortOffset : inline ushort {
     COMMAND = 0x0000,

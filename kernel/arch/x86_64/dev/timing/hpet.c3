@@ -1,8 +1,8 @@
-module dev::timing::hpet;
+module muon::dev::timing::hpet;
 
-import dev::acpi, dev::mmio;
+import muon::dev::acpi, muon::dev::mmio;
 import muon::log;
-import mem::vmm;
+import muon::mem::vmm;
 import arch::cpu, arch::mem;
 
 HPETTable hpetTable @local;

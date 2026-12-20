@@ -1,4 +1,4 @@
-module dev::timing;
+module muon::dev::timing;
 
 import std::collections::linkedlist;
 import std::lock;

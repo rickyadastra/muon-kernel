@@ -1,9 +1,9 @@
 module muon::test @test;
 
-import muon::authority;
-import muon::authority::handle;
-import muon::authority::table;
-import muon::authority::object;
+import muon::auth;
+import muon::auth::handle;
+import muon::auth::table;
+import muon::auth::object;
 import std::atomic;
 
 struct DummyKernelObject (KernelObject) {

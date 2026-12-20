@@ -1,10 +1,10 @@
-module dev::interrupts::apic;
+module muon::dev::interrupts::apic;
 
 import arch;
-import dev::acpi;
-import dev::mmio;
-import dev::interrupts;
-import mem::vmm;
+import muon::dev::acpi;
+import muon::dev::mmio;
+import muon::dev::interrupts;
+import muon::mem::vmm;
 import muon::log;
 
 const uint SPURIOUS_INTERR_VECTOR_VALUE = 0x100 | KnownInterrupt.SPURIOUS_INTERRUPT.num; // 0x100: enable APIC

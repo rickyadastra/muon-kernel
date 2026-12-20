@@ -1,10 +1,11 @@
 module arch::mem;
 
-import mem @public;
+import muon::mem @public;
 import muon::boot;
 import muon::log;
 
-import mem::allocator::buddy;
+import std::core::allocators;
+import mx::allocators::buddy;
 import muon::sync;
 
 const uptr LEGACY_BIOS_BASE = 0x0;

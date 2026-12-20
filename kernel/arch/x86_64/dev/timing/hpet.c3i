@@ -1,6 +1,6 @@
-module dev::timing::hpet;
+module muon::dev::timing::hpet;
 
-import dev::acpi, dev::mmio;
+import muon::dev::acpi, muon::dev::mmio;
 import arch::interrupts;
 
 const SDTSignature SIGNATURE @private = "HPET";

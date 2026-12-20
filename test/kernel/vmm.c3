@@ -1,8 +1,8 @@
 module muon::test @test;
 
-import mem::vmm;
+import muon::mem::vmm;
 import arch::mem::paging;
-import mem::pmm;
+import muon::mem::pmm;
 
 fn void vmm_address_align() {
     test::@expect(vmm::@align_addr(0x1000, 0x1000) == 0x1000);

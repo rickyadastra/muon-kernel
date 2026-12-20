@@ -1,4 +1,4 @@
-module dev::port;
+module muon::dev::port;
 
 macro out8(ushort port, char data) @private {
     asm {

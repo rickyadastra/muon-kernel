@@ -2,9 +2,9 @@ module arch::interrupts;
 
 import muon::log, muon::debug;
 import arch::mem @public;
-import process::scheduler @public;
+import muon::proc::scheduler @public;
 import arch::cpu;
-import dev::interrupts::apic;
+import muon::dev::interrupts::apic;
 
 InterruptHandlerFn[IRQS] handlers @private;
 

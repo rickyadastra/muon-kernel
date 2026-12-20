@@ -1,4 +1,4 @@
-module dev::port;
+module muon::dev::port;
 
 alias Port = ushort;
 

@@ -1,7 +1,7 @@
-module dev::timing::rtc;
+module muon::dev::timing::rtc;
 
-import datetime;
-import dev::port;
+import std::time::datetime;
+import muon::dev::port;
 import muon::log;
 
 Port rtc @local = RTC_PORT;

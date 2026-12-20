@@ -1,6 +1,6 @@
 module muon::debug::dwarf;
 
-import muon::log;
+import muon::log, mx::encoding::leb128;
 
 faultdef CIE_NOT_FOUND, FDE_NOT_FOUND, MULTIPLE_CIE;
 
@@ -24,9 +24,9 @@ fn CieData CommonInfoEntry.parse(&entry) {
 	for (len=0; entry.augmentation[len]!='\0'; len++);
 	String aug = data.aug = (String)entry.augmentation[:len];
 
-	data.codeAlignFactor = (char)read_uleb128(&&(char*)((uptr)entry + CommonInfoEntry::size + aug.len + 1));
-	data.dataAlignFactor = (ichar)read_sleb128(&&(char*)((uptr)entry + CommonInfoEntry::size + aug.len + 2));
-	data.returnAddrReg = (RegId)read_uleb128(&&(char*)((uptr)entry + CommonInfoEntry::size + aug.len + 3));
+	data.codeAlignFactor = (char)leb128::read_uleb128(&&(char*)((uptr)entry + CommonInfoEntry::size + aug.len + 1));
+	data.dataAlignFactor = (ichar)leb128::read_sleb128(&&(char*)((uptr)entry + CommonInfoEntry::size + aug.len + 2));
+	data.returnAddrReg = (RegId)leb128::read_uleb128(&&(char*)((uptr)entry + CommonInfoEntry::size + aug.len + 3));
 	data.augData = (((ushort)*(char*)((uptr)entry + CommonInfoEntry::size + aug.len + 4)) << 8) |
 		*(char*)((uptr)entry + CommonInfoEntry::size + aug.len + 5);
 

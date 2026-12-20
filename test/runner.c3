@@ -1,7 +1,7 @@
 module muon::test @feat(TEST_ENABLED);
 
 import muon::log;
-import dev::port;
+import muon::dev::port;
 
 import std::atomic;
 

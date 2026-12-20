@@ -1,7 +1,7 @@
-module dev::interrupts::apic;
+module muon::dev::interrupts::apic;
 
-import dev::acpi;
-import dev::mmio;
+import muon::dev::acpi;
+import muon::dev::mmio;
 
 faultdef APIC_DISABLED;
 

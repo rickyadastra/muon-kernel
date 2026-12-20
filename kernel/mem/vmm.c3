@@ -1,8 +1,8 @@
-module mem::vmm;
+module muon::mem::vmm;
 
 import arch::cpu;
 import arch::mem::paging @public;
-import mem::pmm @public;
+import muon::mem::pmm @public;
 import muon::log;
 import std::math;
 

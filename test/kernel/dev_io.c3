@@ -1,8 +1,8 @@
 module muon::test @test;
 
-import dev::port;
-import dev::mmio;
-import dev::serial;
+import muon::dev::port;
+import muon::dev::mmio;
+import muon::dev::serial;
 
 fn void dev_mmio_operations() {
     ulong[8] buffer = {};
