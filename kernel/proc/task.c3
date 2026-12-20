@@ -6,7 +6,7 @@ import muon;
 import muon::proc @public;
 import muon::dev::timing;
 import std::lock;
-import mem;
+import muon::mem;
 
 fn usz Task.get_ref_count(&self) @dynamic => self.refcount.load();
 fn void Task.track_ref(&self) @dynamic => self.refcount.increment();

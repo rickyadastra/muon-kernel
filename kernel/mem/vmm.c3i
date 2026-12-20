@@ -1,8 +1,8 @@
 module muon::mem::vmm;
 
 import arch::mem::paging;
-import muon::authority::object;
-import mem;
+import muon::auth::object;
+import muon::mem;
 
 const usz PHYSMAP_MAX = 64;
 
