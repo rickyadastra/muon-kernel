@@ -163,6 +163,8 @@ fn void panic_internal(String doodle, String reason, String file, String functio
     }
 }
 
+macro panic_unlock() @private => logLock.lock.release();
+
 macro void panic(String reason, String file = "", String function = "", uint line = 0) {
 	var $idx = (usz)($$rnd() * PANIC_SPLASH_MESSAGES.len); 
 	var $splash = PANIC_SPLASH_MESSAGES[$idx];

@@ -147,7 +147,8 @@ fn void? map_impl_with_recurse(PagingPath path, uptr paddr, PageSize hugePage = 
 }
 
 fn void? map_impl_direct(PagingPath path, PageTable table, uptr paddr, PageSize hugePage = NORMAL, PageProperties props = DEFAULT) @local {
-    PageTable pdpt = ensure_table(table, path.pml4e)!;
+    table = @as_table(vmm::initialized ? vmm::@phys((uptr)table.ptr) : (uptr)table.ptr);
+	PageTable pdpt = ensure_table(table, path.pml4e)!;
 
     if (hugePage == HUGE_1G) {
         pdpt.set(path.pdpte, construct_entry(
@@ -243,6 +244,7 @@ fn usz? unmap_impl_direct(PagingPath path, PageTable table, PhysAddr* physFrame)
     uptr physFrameAddr = 0;
     usz bytes = 0;
     
+    table = @as_table(vmm::initialized ? vmm::@phys((uptr)table.ptr) : (uptr)table.ptr);
     PageTable pdpt = check_table(table, path.pml4e)!;
     TableEntry pdpte = pdpt.get(path.pdpte);
     @assert_entry(pdpte)!;
@@ -288,7 +290,7 @@ fn usz? unmap_impl_direct(PagingPath path, PageTable table, PhysAddr* physFrame)
     return bytes;
 }
 
-fn usz? unmap(PageTable table, uptr vaddr) @private {
+fn usz? unmap(PageTable table, uptr vaddr, uptr* paddr = null) @private {
     PagingPath path = @addr_path(vaddr);
     log::debug("unmapping vaddr: %x (%d %d %d %d)", vaddr, path.pml4e, path.pdpte, path.pde, path.pte);
 
@@ -303,6 +305,7 @@ fn usz? unmap(PageTable table, uptr vaddr) @private {
 
     invalidate(vaddr);
 
+	if (paddr != null) *paddr = physFrameAddr;
     return bytes;
 }
 
@@ -314,7 +317,7 @@ fn void invalidate(uptr addr) @local {
     asm {
         movq $rax, ((ulong) addr);
     }
-    asm("invlpg %rax");   
+    asm("invlpg (%rax)");   
 }
 
 fn void flush() @local {

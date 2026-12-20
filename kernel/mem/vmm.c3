@@ -39,6 +39,9 @@ fn void? map_pmap() @local {
     map((uptr)&(pmm::pmap[0]), paging::@path_addr(KnownPagingPath.PMM_BITMAP.path), pmm::pmap.len * BitmapRow::size)!;
 }
 
+<*
+	@require paddr < pmm::physTotal : "tried to map an address outside physical memory!"
+*>
 fn void? map(uptr paddr, uptr vaddr, usz len = paging::PageSize.NORMAL.size, PageTable table = kernelAddrSpace.pageTable) {
     for (usz i = 0; i < @pages(len); i++) {
         uptr memPaddr = @align_addr(paddr) + (paging::PageSize.NORMAL.size * i);
@@ -48,11 +51,11 @@ fn void? map(uptr paddr, uptr vaddr, usz len = paging::PageSize.NORMAL.size, Pag
     }
 }
 
-fn void? unmap(uptr vaddr, usz len = paging::PageSize.NORMAL.size, PageTable table = kernelAddrSpace.pageTable) {
+fn void? unmap(uptr vaddr, usz len = paging::PageSize.NORMAL.size, PageTable table = kernelAddrSpace.pageTable, uptr* paddr = null) {
     usz unmappedBytes = 0;
 
     while (unmappedBytes < len) {
-        unmappedBytes += paging::unmap(table, vaddr)!;
+        unmappedBytes += paging::unmap(table, vaddr + unmappedBytes, paddr)!;
     }
 }
 
@@ -87,4 +90,18 @@ fn void? init(usz totalMemoryBytes) {
 
 fn void activate(AddressSpace* space) {
     paging::set_table(space.pageTable);
+}
+
+fn AddressSpace? create_user_space() {
+	// paging::create_table() returns a physical address, which must be 
+	// converted to a physmap address and then back to a PageTable view
+	PageTable table = paging::create_table()!;
+	PageTable ptable = paging::@as_table(@phys((uptr)table.ptr));
+	PageTable ktable = paging::@as_table(@phys((uptr)kernelAddrSpace.pageTable.ptr));
+
+	// copy higher half global kernel pages
+	sz half = paging::TABLE_ENTRIES / 2;
+	ptable[half..] = ktable[half..];
+
+	return (AddressSpace) { .pageTable = table };
 }

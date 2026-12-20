@@ -12,9 +12,14 @@ enum PageSize : usz (usz size) {
     HUGE_1G { 1 << 30 },
 }
 
-enum PageProperties : usz (bool present, bool readWrite, bool user, bool writeThrough, bool cacheDisable) {
-    DEFAULT             { true, true, false, false, false },
-    MMIO                { true, true, false, true, true },
+enum PageProperties : usz (bool present, bool readWrite, bool user, bool writeThrough, bool cacheDisable, bool executionDisable) {
+	//				Pres	R/W		User	WrThr	CacDis	NoExec		  
+    DEFAULT		   { true, 	true, 	false, 	false, 	false, 	true },
+    MMIO		   { true, 	true, 	false, 	true, 	true, 	true },
+
+	USER_RX		   { true, 	false, 	true, 	false, 	false, 	false },
+	USER_RW		   { true, 	true, 	true, 	false, 	false, 	true },
+	USER_RO		   { true, 	false, 	true, 	false, 	false, 	true },
 }
 
 const usz TABLE_ENTRIES = PAGE_SIZE / TableEntry::size;

@@ -19,7 +19,7 @@ macro void? @from_boson_bib(BootContext #bootCtx, void* #bootParam) @feat(BOOT_B
 			case STACK: 
 				TagStack* stack = (TagStack*)tag;
 				#bootCtx.stack.base = stack.base;
-				#bootCtx.stack.size = stack.size;
+				#bootCtx.stack.size = stack.len;
 			case MEMORY_MAP: 
 				TagMemoryMap* memoryMap = (TagMemoryMap*)tag;
 				#bootCtx.memory.totalBytes = memoryMap.totalBytes;

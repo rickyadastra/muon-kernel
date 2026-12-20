@@ -3,11 +3,11 @@ module muon::proc::task;
 import arch::mem;
 import muon::dev::timing;
 import muon::auth;
+import muon::proc::stack;
 
 faultdef INIT_STACK_FAIL, INIT_STACK_TOO_SMALL, INIT_SPAWN_INFO_FAIL, INIT_SELF_HANDLE_FAIL,
     INIT_SPAWN_HANDLES_FAIL;
 
-const usz DEFAULT_KERNEL_STACK_SIZE = 8;
 const usz MAX_SPAWN_INFO_EXTRA_HANDLE = 16;
 
 enum TaskState : uint {
@@ -25,10 +25,8 @@ struct Task (KernelObject) {
 
     TaskState state;
     TaskContext context;
-    // TaskSpace* space;  TODO: implement user-mode and distinct spaces (#16)
-    // void* kernelStack; TODO: implement stack to use when doing a syscall from a user-mode task (#16)
-    void* taskStackBase;
-    usz taskStackSize;
+    TaskSpace space;
+    Stack kernelStack;
 
     int exitStatus;
 	ulong timeOfArrival;
@@ -51,17 +49,11 @@ bitstruct TaskObjectRights : ObjectRights {
     bool canResume : 3;
 }
 
-const TaskObjectRights DEFAULT_SELF = {
-    .canTerminate = true,
-    .canCreate = true,
-    .canSuspend = true,
-    .canResume = true,
-};
-
-const TaskObjectRights CAN_TERMINATE_RIGHTS = {.canTerminate = true};
-const TaskObjectRights CAN_CREATE_RIGHTS = {.canCreate = true};
-const TaskObjectRights CAN_SUSPEND_RIGHTS = {.canSuspend = true};
-const TaskObjectRights CAN_RESUME_RIGHTS = {.canResume = true};
+const TaskObjectRights DEFAULT_SELF = { .canTerminate, .canCreate, .canSuspend, .canResume };
+const TaskObjectRights CAN_TERMINATE_RIGHTS = { .canTerminate };
+const TaskObjectRights CAN_CREATE_RIGHTS = { .canCreate };
+const TaskObjectRights CAN_SUSPEND_RIGHTS = { .canSuspend };
+const TaskObjectRights CAN_RESUME_RIGHTS = { .canResume };
 
 struct SpawnInfo {
     Handle taskHandle;

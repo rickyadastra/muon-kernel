@@ -7,6 +7,7 @@ GlobalDescriptorTable gdt @private;
 
 macro KnownDescriptor @descriptor_of(#segment) => KnownDescriptor::from_ordinal(#segment / SegmentDescriptor::size);
 macro @segment_selector_of(#i) => #i * SegmentDescriptor::size;
+macro @user_selector_of(#i) => #i * SegmentDescriptor::size | 0x3;
 
 /*
     Default segment access is: 0 00 1 0 0 0 0
@@ -58,8 +59,8 @@ enum KnownDescriptor : uint {
     NULL,
     KERNEL_CODE,
     KERNEL_DATA,
+    USER_DATA,
     USER_CODE,
-    USER_DATA
 }
 
 fn void setup(uptr kernelStack) {
